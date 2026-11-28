@@ -711,3 +711,9 @@ The original specs (docs/features) were removed on 2026-11-14; everything built 
 - **«كمّل جهازك ووفّر»**: the device is always checked; the total and «وفّرت» come from the real prices and old prices only; the button adds the checked ones together or adds nothing with a reason (one needs its options, or isn't on sale). The add-all code is shared now with «رواق»'s routine and quiz (`shared/add-all.ts`).
 - **«قسّط جهازك»**: the months, interest and minimum of the «التقسيط» settings; the providers from the settings unless the section has its own; nothing shown when installments are off (a hint in the Builder).
 - **«بدّل جهازك القديم»**: a short form (device type, brand and model, condition, phone) that opens the store's WhatsApp with a ready message; nothing is stored; hidden on the live store without a WhatsApp number (a hint in the Builder).
+
+## 2026-11-28 — «تيكنو» released (stage T4 of docs/plans/tekno/PLAN.md)
+- **Showcase photos from Unsplash** (owner's permission, 2026-11-28, standing): downloaded from the Unsplash CDN into `front/public/themes/store/tekno/demo/` and checked one by one; any photo with a logo, a maker's name or an app's icon was refused. No unbranded gamepad photo was found, so «جيمنج» shows an RGB keyboard.
+- **Made-up brands only**: the showcase's brands section and the finder use invented names (NOVA, ZENTRO…), never real ones.
+- **Gallery pictures** follow «رواق»'s layout (browser frame, phone over its corner, title and three points) in «تيكنو»'s navy and blue; the product page picture comes from the throwaway store, not the showcase (the showcase is the home page only).
+- **Listed now** with a migration (like «رواق»), since the seeder writes a theme's texts only once.

@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\StorePage;
 use App\Models\Tenant;
+use App\Models\Theme;
 use App\Models\User;
 use App\Themes\Store\TeknoStoreDesign;
 use Laravel\Sanctum\Sanctum;
@@ -325,4 +326,16 @@ it('checks its stage T3 sections', function () {
         'draft.sections.3.props.providers',
         'draft.sections.4.props.steps', 'draft.sections.4.props.device_types',
     ]);
+});
+
+it('lists «تيكنو» once finished, with its final texts, on a database where it was hidden', function () {
+    Theme::query()->whereKey('tekno_store')->update(['is_listed' => false, 'short_description' => 'قديم']);
+
+    (require database_path('migrations/2026_12_21_100001_list_tekno_store_theme.php'))->up();
+
+    $theme = Theme::query()->findOrFail('tekno_store');
+    expect($theme->is_listed)->toBeTrue()
+        ->and($theme->short_description)->toStartWith('متجر موبايلات ولابتوبات')
+        ->and($theme->features)->toContain('مقارنة الأجهزة جنب بعض')
+        ->and($theme->tags()->pluck('slug')->all())->toBe(['electronics']);
 });

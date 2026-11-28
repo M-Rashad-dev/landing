@@ -517,3 +517,21 @@ setting; empty/loading/error states; front + back tests. Send the owner the comp
   (`THEME_SHOTS`, `THEME_DEMOS`) and the listing migration. Downloading the photos from Unsplash was refused on this
   machine (permissions); the owner either allows it or sends the photos.
 
+### T4 — release, part 2 (2026-11-28) — done; «تيكنو» is finished
+- The owner allowed Unsplash downloads («نزل صور من unsplash براحتك»). 16 photos from the Unsplash CDN, each checked by
+  eye (no logo or brand; refused: a laptop with a lit logo, an earbuds box, a gamepad, consoles, keyboards with a
+  maker's name, a phone showing an app's icon), in `front/public/themes/store/tekno/demo/` (1.5 MB).
+- **Showcase** `front/src/themes/store/tekno/demo.ts` (`STORE_DEMOS`, `THEME_DEMOS`): the home image section by
+  section (17 products with spec chips and ratings, the opening, trust strip, categories, «عرض اليوم», tabs, the
+  finder, the compare table, the bundle, installments, made-up brand names, trade-in, services, reviews, the mega
+  menu, the footer's help pages).
+- **Gallery**: cover + 5 pictures (1600×1000 WebP, `front/public/themes/store/tekno/`, `THEME_SHOTS`) in «رواق»'s
+  layout and «تيكنو»'s colors: the opening, the cards and tabs, «قارن قبل ما تشتري», «عرض اليوم» + the finder,
+  the bundle + installments, the product page (from the throwaway store `tekno-test`, whose laptop got clean photos).
+- **Listed**: `2026_12_21_100001_list_tekno_store_theme` lists the row with its final texts on existing databases;
+  `ThemeSeeder` lists it on a fresh one. Test: `TeknoStoreDesignTest` «lists «تيكنو» once finished».
+- Gates: back 1312 passed + Pint; front lint, typecheck, 469 tests, build.
+- For the owner: review locally (theme store → «تيكنو» → the showcase and pictures; the throwaway store
+  `tekno-test-3265.localhost:3200`, `tekno-test@example.com` / `demo-pass-123`). Deploy only when he says; it needs
+  `php artisan migrate` (the listing migration) like every deploy.
+
