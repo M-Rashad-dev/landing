@@ -12,11 +12,13 @@ use App\Models\Category;
 use App\Models\Identity;
 use App\Models\Media;
 use App\Models\Offer;
+use App\Models\Product;
 use App\Models\Store;
 use App\Models\StoreDesign;
 use App\Models\StorePage;
 use App\Services\PublicPageData;
 use App\Store\Accounts\ProductReviews;
+use App\Store\Specs\ProductCompare;
 use App\Store\StoreCatalog;
 use App\Tenancy\Tenancy;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +36,7 @@ final class StoreDesigner
         private readonly StoreCatalog $catalog,
         private readonly ProductReviews $reviews,
         private readonly PublicPageData $pageData,
+        private readonly ProductCompare $compare,
     ) {}
 
     /**
@@ -111,6 +114,8 @@ final class StoreDesigner
         $tiles = [];
         $featured = [];
         $bundles = [];
+        $compare = [];
+        $finderIds = [];
         $mediaIds = array_filter([$design['settings']['logo_media_id'] ?? null, $design['settings']['logo_dark_media_id'] ?? null, $design['settings']['favicon_media_id'] ?? null]);
         $hideOutOfStock = ! ($design['settings']['general']['show_out_of_stock'] ?? true);
         $aiResolved = AiSectionDefinitions::resolve($design);
@@ -277,6 +282,39 @@ final class StoreDesigner
             if ($section['type'] === 'deal_of_day') {
                 $products[$id] = $this->catalog->cards([(int) $props['product_id']]);
             }
+            // «لاقي الإكسسوار المناسب لجهازك»: each model's link now, its products below in one query.
+            if ($section['type'] === 'device_finder') {
+                foreach ($props['brands'] as $b => $brand) {
+                    foreach ($brand['models'] as $m => $model) {
+                        $links["{$id}:{$b}:{$m}"] = $this->href($model['link'], $bySlug->all());
+                        $finderIds["{$id}:{$b}:{$m}"] = $model['product_ids'];
+                    }
+                }
+            }
+            // «قارن قبل ما تشتري»: the products and their spec rows side by side.
+            if ($section['type'] === 'compare_table') {
+                $compare[$id] = $this->compare->compare($props['product_ids']);
+            }
+            // «كمّل جهازك ووفّر»: the device first, then its accessories.
+            if ($section['type'] === 'buy_together') {
+                $products[$id] = $this->catalog->cards([(int) $props['product_id'], ...$props['accessory_ids']]);
+            }
+            // «قسّط جهازك»: the merchant's example, or the newest product.
+            if ($section['type'] === 'installments') {
+                $products[$id] = $props['product_id'] !== null ? $this->catalog->cards([(int) $props['product_id']]) : $this->catalog->forSection('latest', null, 1);
+            }
+        }
+        // The finder's products: one query for every model, then each model its own in its order, with the categories
+        // the third select («النوع») filters by.
+        $productCategories = [];
+        if ($finderIds !== []) {
+            $all = array_values(array_unique(array_merge(...array_values($finderIds))));
+            $cards = collect($this->catalog->cards($all))->keyBy('id');
+            foreach ($finderIds as $key => $ids) {
+                $products[$key] = collect($ids)->map(fn (int $i) => $cards->get($i))->filter()->values()->all();
+            }
+            $productCategories = Product::query()->whereKey($cards->keys()->all())->with('categories:id,name')->get(['id'])
+                ->mapWithKeys(fn (Product $p) => [$p->id => $p->categories->pluck('name')->values()->all()])->all();
         }
         // «قايمة الأقسام الكبيرة» («تيكنو»): where each link and promo card leads, and the promo pictures.
         foreach ((array) ($design['settings']['mega_menu']['items'] ?? []) as $i => $item) {
@@ -319,6 +357,9 @@ final class StoreDesigner
             'category_tiles' => (object) $tiles,
             'featured' => (object) $featured,
             'bundles' => (object) $bundles,
+            // «تيكنو»: the compare tables' rows, and the finder products' categories.
+            'compare' => (object) $compare,
+            'product_categories' => (object) $productCategories,
             'cart_products' => $cartProducts,
             'ai_sections' => (object) $aiResolved['definitions'],
             'ai_sections_current' => (object) $aiResolved['current'],

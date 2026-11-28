@@ -382,6 +382,51 @@ final class StoreSections
             ],
             'skin_quiz' => $this->quizRules($s, $props),
             'tech_hero' => $this->techHeroRules($s, $props),
+            'device_finder' => $this->finderRules($s, $props),
+            'compare_table' => [
+                "{$s}.props.kicker" => $text(50),
+                "{$s}.props.title" => $text(80, true),
+                "{$s}.props.product_ids" => ['required', 'array', 'min:2', 'max:4'],
+                "{$s}.props.product_ids.*" => ['integer', 'distinct', TenantExists::table('products')->ignoreTrashed()],
+                // The recommended column and each row's best value are one of the compared products.
+                "{$s}.props.recommended_id" => ['nullable', 'integer', Rule::in(self::ids($props['product_ids'] ?? []))],
+                "{$s}.props.rows" => ['present', 'array', 'max:12'],
+                "{$s}.props.rows.*.label" => $text(60, true),
+                "{$s}.props.rows.*.best_id" => ['nullable', 'integer', Rule::in(self::ids($props['product_ids'] ?? []))],
+                "{$s}.props.show_price" => ['required', 'boolean'],
+                "{$s}.props.show_add" => ['required', 'boolean'],
+            ],
+            'buy_together' => [
+                "{$s}.props.kicker" => $text(50),
+                "{$s}.props.title" => $text(80, true),
+                "{$s}.props.product_id" => ['required', 'integer', TenantExists::table('products')->ignoreTrashed()],
+                "{$s}.props.accessory_ids" => ['required', 'array', 'min:1', 'max:3'],
+                "{$s}.props.accessory_ids.*" => ['integer', 'distinct', Rule::notIn(self::ids([$props['product_id'] ?? null])), TenantExists::table('products')->ignoreTrashed()],
+                "{$s}.props.button_label" => $text(40, true),
+            ],
+            'installments' => [
+                "{$s}.props.kicker" => $text(50),
+                "{$s}.props.title" => $text(80, true),
+                "{$s}.props.text" => $text(200),
+                // null: the store's newest product is the example.
+                "{$s}.props.product_id" => ['nullable', 'integer', TenantExists::table('products')->ignoreTrashed()],
+                // null: the providers of the installments settings.
+                "{$s}.props.providers" => ['nullable', 'array', 'max:6'],
+                "{$s}.props.providers.*" => $text(30, true),
+                "{$s}.props.note" => $text(120),
+            ],
+            'trade_in' => [
+                "{$s}.props.kicker" => $text(30),
+                "{$s}.props.title" => $text(80, true),
+                "{$s}.props.text" => $text(200),
+                "{$s}.props.steps" => ['required', 'array', 'size:3'],
+                "{$s}.props.steps.*" => $text(30, true),
+                "{$s}.props.device_types" => ['required', 'array', 'min:1', 'max:8'],
+                "{$s}.props.device_types.*" => $text(30, true),
+                "{$s}.props.conditions" => ['required', 'array', 'min:1', 'max:6'],
+                "{$s}.props.conditions.*" => $text(30, true),
+                "{$s}.props.button_label" => $text(30, true),
+            ],
             'deal_of_day' => [
                 "{$s}.props.kicker" => $text(50),
                 "{$s}.props.product_id" => ['required', 'integer', TenantExists::table('products')->ignoreTrashed()],
@@ -728,6 +773,54 @@ final class StoreSections
                 'button_label' => (string) $str($p['button_label']),
                 'show_installment' => (bool) $p['show_installment'],
             ],
+            'device_finder' => [
+                'kicker' => $str($p['kicker'] ?? null),
+                'title' => (string) $str($p['title']),
+                'text' => $str($p['text'] ?? null),
+                'brands' => array_values(array_map(fn (array $b) => [
+                    'name' => (string) $str($b['name']),
+                    'models' => array_values(array_map(fn (array $m) => [
+                        'name' => (string) $str($m['name']),
+                        'product_ids' => self::ids($m['product_ids'] ?? []),
+                        'link' => self::cleanLink((array) $m['link']),
+                    ], (array) $b['models'])),
+                ], (array) $p['brands'])),
+                'type_label' => $str($p['type_label'] ?? null),
+                'types' => array_values(array_map(fn ($x) => (string) $str($x), (array) ($p['types'] ?? []))),
+            ],
+            'compare_table' => [
+                'kicker' => $str($p['kicker'] ?? null),
+                'title' => (string) $str($p['title']),
+                'product_ids' => self::ids($p['product_ids']),
+                'recommended_id' => isset($p['recommended_id']) && $p['recommended_id'] !== '' ? (int) $p['recommended_id'] : null,
+                'rows' => array_values(array_map(fn (array $r) => ['label' => (string) $str($r['label']), 'best_id' => isset($r['best_id']) && $r['best_id'] !== '' ? (int) $r['best_id'] : null], (array) $p['rows'])),
+                'show_price' => (bool) $p['show_price'],
+                'show_add' => (bool) $p['show_add'],
+            ],
+            'buy_together' => [
+                'kicker' => $str($p['kicker'] ?? null),
+                'title' => (string) $str($p['title']),
+                'product_id' => (int) $p['product_id'],
+                'accessory_ids' => self::ids($p['accessory_ids']),
+                'button_label' => (string) $str($p['button_label']),
+            ],
+            'installments' => [
+                'kicker' => $str($p['kicker'] ?? null),
+                'title' => (string) $str($p['title']),
+                'text' => $str($p['text'] ?? null),
+                'product_id' => isset($p['product_id']) && $p['product_id'] !== '' ? (int) $p['product_id'] : null,
+                'providers' => is_array($p['providers'] ?? null) ? array_values(array_map(fn ($x) => (string) $str($x), $p['providers'])) : null,
+                'note' => $str($p['note'] ?? null),
+            ],
+            'trade_in' => [
+                'kicker' => $str($p['kicker'] ?? null),
+                'title' => (string) $str($p['title']),
+                'text' => $str($p['text'] ?? null),
+                'steps' => array_values(array_map(fn ($x) => (string) $str($x), (array) $p['steps'])),
+                'device_types' => array_values(array_map(fn ($x) => (string) $str($x), (array) $p['device_types'])),
+                'conditions' => array_values(array_map(fn ($x) => (string) $str($x), (array) $p['conditions'])),
+                'button_label' => (string) $str($p['button_label']),
+            ],
             'services' => [
                 'title' => $str($p['title'] ?? null),
                 'items' => $items(fn (array $i) => ['icon' => (string) $i['icon'], 'title' => (string) $str($i['title']), 'text' => $str($i['text'] ?? null)]),
@@ -868,6 +961,45 @@ final class StoreSections
                 "{$k}.color" => ['nullable', 'string', self::HEX],
                 ...self::linkRules("{$k}.link", is_array($tile) ? (array) ($tile['link'] ?? []) : []),
             ];
+        }
+
+        return $rules;
+    }
+
+    /** Whole ids of a list (anything else dropped). @return list<int> */
+    public static function ids(mixed $list): array
+    {
+        return array_values(array_map('intval', array_filter((array) $list, fn ($v) => is_int($v) || (is_string($v) && ctype_digit($v)))));
+    }
+
+    /**
+     * «لاقي الإكسسوار المناسب لجهازك»: brands, each with its models, each model with its products (≤ 8) and a «شوف
+     * الكل» link; an optional third select of product kinds (the products' category names).
+     *
+     * @param  array<string, mixed>  $props
+     * @return array<string, mixed>
+     */
+    private function finderRules(string $s, array $props): array
+    {
+        $text = self::text(...);
+        $rules = [
+            "{$s}.props.kicker" => $text(50),
+            "{$s}.props.title" => $text(80, true),
+            "{$s}.props.text" => $text(200),
+            "{$s}.props.brands" => ['required', 'array', 'min:1', 'max:20'],
+            "{$s}.props.brands.*.name" => $text(30, true),
+            "{$s}.props.brands.*.models" => ['required', 'array', 'min:1', 'max:50'],
+            "{$s}.props.brands.*.models.*.name" => $text(40, true),
+            "{$s}.props.brands.*.models.*.product_ids" => ['present', 'array', 'max:8'],
+            "{$s}.props.brands.*.models.*.product_ids.*" => ['integer', TenantExists::table('products')->ignoreTrashed()],
+            "{$s}.props.type_label" => $text(30),
+            "{$s}.props.types" => ['present', 'array', 'max:8'],
+            "{$s}.props.types.*" => $text(30, true),
+        ];
+        foreach (array_values((array) ($props['brands'] ?? [])) as $b => $brand) {
+            foreach (array_values(is_array($brand) ? (array) ($brand['models'] ?? []) : []) as $m => $model) {
+                $rules += self::linkRules("{$s}.props.brands.{$b}.models.{$m}.link", is_array($model) ? (array) ($model['link'] ?? []) : []);
+            }
         }
 
         return $rules;

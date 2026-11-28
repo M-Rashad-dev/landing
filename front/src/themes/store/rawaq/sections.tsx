@@ -3,12 +3,11 @@
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ImageOff, Play, Plus, RotateCcw, Sparkles, Star, X } from "lucide-react";
 import * as React from "react";
 import { formatMoney } from "@/lib/format";
-import { addToCart } from "@/lib/store/cart";
-import { quizAdvice, sendQuizResult, sendStoreEvent } from "@/lib/store/events";
-import { track } from "@/lib/tracking/track";
+import { quizAdvice, sendQuizResult } from "@/lib/store/events";
 import { cn } from "@/lib/utils";
 import { ar } from "@/messages/ar";
 import { pick, type MediaUrls } from "@/themes/shared/design";
+import { addAllToCart, type AddAll } from "@/themes/store/shared/add-all";
 import { StoreAiSection } from "@/themes/store/shared/ai-section";
 import { whatsappLink } from "@/themes/store/shared/contact";
 import { StoreLink } from "@/themes/store/shared/context";
@@ -89,20 +88,6 @@ function Grid({ products }: { products: ProductCard[] }) {
       ))}
     </ul>
   );
-}
-
-type AddAll = "idle" | "added" | "choose" | "gone";
-
-/** Puts every product in the cart in one go (a routine, a quiz result); `missing` when some can't be shown any more. */
-function addAllToCart(products: ProductCard[], missing: boolean): AddAll {
-  if (missing || products.some((p) => !p.available)) return "gone";
-  if (products.some((p) => p.needs_options)) return "choose";
-  for (const product of products) {
-    addToCart({ product_id: product.id, quantity: 1, options: {}, ...(product.digital ? { digital: true } : {}), name: product.name, slug: product.slug, image: pick(product.image?.urls, "thumb"), price: product.price, options_label: "", max: product.max_quantity ?? null });
-  }
-  sendStoreEvent("add_to_cart");
-  track("AddToCart", { content_ids: products.map((p) => p.id), value: products.reduce((sum, p) => sum + p.price, 0), num_items: products.length });
-  return "added";
 }
 
 /* ---------- 1. the opening ---------- */

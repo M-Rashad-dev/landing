@@ -49,6 +49,12 @@ return [
         ],
     ],
     'testimonials_title' => 'آراء العملاء',
+    // «قسّط جهازك على راحتك» (the installments section of the starter design).
+    'installments_section' => [
+        'kicker' => 'من غير مقدم ومن غير فوايد',
+        'title' => 'قسّط جهازك على راحتك',
+        'text' => 'اختار عدد الشهور وشوف القسط قبل ما تطلب. بنقبل شركات التقسيط وكروت البنوك.',
+    ],
     // The installments settings («التقسيط»): display only, never a way to pay.
     'installments' => [
         'providers' => ['شركة تقسيط 1', 'شركة تقسيط 2', 'كروت البنوك'],

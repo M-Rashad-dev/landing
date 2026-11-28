@@ -213,6 +213,16 @@ export function newTeknoSection(type: TeknoSectionType): AnySection {
       return make("categories", { title: ds.categories.title, description: null, category_ids: [], shape: "circle", layout: "grid", columns_desktop: 8, columns_mobile: 4 });
     case "cta":
       return make("cta", { title: ds.cta.title, text: null, button_label: ar.teknoStore.whatsapp, action: "whatsapp", message: null, link: none });
+    case "device_finder":
+      return make("device_finder", { kicker: tk.finder.kicker, title: tk.finder.title, text: tk.finder.text, brands: [{ name: `${tk.finder.brand} 1`, models: [{ name: `${tk.finder.model} 1`, product_ids: [], link: all }] }], type_label: tk.finder.type, types: [] });
+    case "compare_table":
+      return make("compare_table", { kicker: tk.compare.kicker, title: tk.compare.title, product_ids: [], recommended_id: null, rows: [], show_price: true, show_add: true });
+    case "buy_together":
+      return make("buy_together", { kicker: tk.together.kicker, title: tk.together.title, product_id: null, accessory_ids: [], button_label: tk.together.button });
+    case "installments":
+      return make("installments", { kicker: tk.installments.kicker, title: tk.installments.title, text: tk.installments.text, product_id: null, providers: null, note: null });
+    case "trade_in":
+      return make("trade_in", { kicker: tk.tradeIn.kicker, title: tk.tradeIn.title, text: tk.tradeIn.text, steps: [...tk.tradeIn.steps], device_types: [...tk.tradeIn.deviceTypes], conditions: [...tk.tradeIn.conditions], button_label: tk.tradeIn.button });
     default:
       return newSufiSection(type as SufiSectionType);
   }

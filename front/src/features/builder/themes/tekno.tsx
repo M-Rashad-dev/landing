@@ -6,7 +6,7 @@ import { newTeknoSection } from "../api";
 import { LibrarySectionForm } from "../library-forms";
 import { CtaForm } from "../rawaq-forms";
 import { ProductsForm } from "../section-forms";
-import { DealOfDayForm, InstallmentsForm, MegaMenuForm, ServicesForm, TechHeroForm, TeknoCardForm, TeknoCartForm, TeknoFeaturesForm, TeknoFooterExtras, TeknoHeaderExtras, TeknoListingForm, TeknoLookExtras, TeknoPageForm, TeknoTabsForm, TeknoTestimonialsForm } from "../tekno-forms";
+import { BuyTogetherForm, CompareTableForm, DeviceFinderForm, InstallmentsSectionForm, TradeInForm, DealOfDayForm, InstallmentsForm, MegaMenuForm, ServicesForm, TechHeroForm, TeknoCardForm, TeknoCartForm, TeknoFeaturesForm, TeknoFooterExtras, TeknoHeaderExtras, TeknoListingForm, TeknoLookExtras, TeknoPageForm, TeknoTabsForm, TeknoTestimonialsForm } from "../tekno-forms";
 import { FooterForm, GeneralForm, HeaderForm, LookForm } from "../theme-forms";
 import type { BuilderTheme, GroupFormProps, SectionFormProps } from "./types";
 
@@ -50,6 +50,16 @@ function TeknoForm(props: SectionFormProps) {
       return <ProductsForm props={section.props} onChange={onChange} errors={props.errors} />;
     case "cta":
       return <CtaForm props={section.props} onChange={onChange} errors={props.errors} />;
+    case "device_finder":
+      return <DeviceFinderForm props={section.props} onChange={onChange} errors={props.errors} />;
+    case "compare_table":
+      return <CompareTableForm props={section.props} onChange={onChange} errors={props.errors} />;
+    case "buy_together":
+      return <BuyTogetherForm props={section.props} onChange={onChange} errors={props.errors} />;
+    case "installments":
+      return <InstallmentsSectionForm props={section.props} onChange={onChange} errors={props.errors} />;
+    case "trade_in":
+      return <TradeInForm props={section.props} onChange={onChange} errors={props.errors} />;
     default:
       // The library types (categories, banners, countdown, video, brands, faq).
       return <LibrarySectionForm {...props} section={section as unknown as SufiSection} onChange={onChange} />;

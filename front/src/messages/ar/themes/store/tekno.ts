@@ -51,6 +51,48 @@ export const teknoStore = {
     ended: "العرض خلص",
   },
   bought: (name: string) => `اشترى: ${name}`,
+  finder: {
+    brand: "البراند",
+    model: "الموديل",
+    type: "النوع",
+    allTypes: "كل الأنواع",
+    pick: "اختار",
+    viewAll: "شوف الكل ←",
+    none: "مفيش منتجات للاختيار ده لسه.",
+  },
+  compareTable: {
+    spec: "المواصفات",
+    best: "الأنسب ليك",
+    price: "السعر",
+    more: "قارن أجهزة تانية ←",
+    add: "أضف للسلة",
+    view: "اختار",
+  },
+  together: {
+    total: (n: number) => (n === 2 ? "إجمالي الاتنين" : n === 3 ? "إجمالي التلاتة" : n === 4 ? "إجمالي الأربعة" : "الإجمالي"),
+    saved: (amount: number) => `وفّرت ${formatMoney(amount)}`,
+    pick: (name: string) => `ضمّ ${name}`,
+    added: "اتضافوا للسلة",
+    choose: "فيه منتج محتاج تختار منه الأول من صفحته",
+    gone: "فيه منتج مش متاح دلوقتي",
+  },
+  installmentsSection: {
+    product: (name: string, price: number) => `${name} · ${formatMoney(price)}`,
+    month: (n: number) => (n <= 10 ? `${formatNumber(n)} شهور` : `${formatNumber(n)} شهر`),
+    note: "* القسط تقريبي، والنهائي حسب شركة التقسيط",
+  },
+  tradeIn: {
+    type: "نوع الجهاز",
+    model: "البراند والموديل",
+    condition: "الحالة",
+    phone: "رقم الموبايل",
+    errors: { model: "اكتب البراند والموديل", phone: "اكتب رقم موبايل مصري صح" },
+    message: (type: string, model: string, condition: string, phone: string) => `عايز أبدّل جهازي القديم بخصم على الجديد:
+نوع الجهاز: ${type}
+البراند والموديل: ${model}
+الحالة: ${condition}
+رقم الموبايل: ${phone}`,
+  },
   video: { play: "شغّل الفيديو", close: "اقفل الفيديو" },
   countdown: { days: "يوم", hours: "ساعة", minutes: "دقيقة", seconds: "ثانية", ended: "العرض خلص" },
   faq: { whatsapp: "اسألنا واتساب" },
@@ -174,6 +216,10 @@ export const teknoStore = {
     deal: "اختار منتج العرض من الإعدادات.",
     dealEnded: "العرض خلص: مش هيظهر للزوار لحد ما تغيّر ميعاده.",
     whatsapp: "الزرار ده بيفتح واتساب المتجر: اكتب رقم الواتساب في إعدادات الفوتر.",
+    tradeIn: "القسم ده بيبعت بيانات الجهاز على واتساب المتجر، ومش هيظهر للزوار لحد ما تكتب رقم الواتساب في إعدادات الفوتر.",
+    finder: "ضيف البراندات والموديلات ومنتجات كل موديل من الإعدادات.",
+    compare: "اختار من 2 لـ 4 منتجات من الإعدادات.",
+    together: "اختار الجهاز وإكسسواراته من الإعدادات.",
     photo: "صورة",
   },
 } as const;

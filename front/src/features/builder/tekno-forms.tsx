@@ -18,7 +18,7 @@ import { FEATURE_ICONS } from "@/themes/store/asas/icons";
 import type { FeaturesProps, TestimonialsProps } from "@/themes/store/asas/types";
 import type { Link, SufiSection } from "@/themes/store/sufi/types";
 import { installmentOf } from "@/themes/store/tekno/installments";
-import { INSTALLMENT_MONTHS, TEKNO_CARD_DEFAULTS, TEKNO_CART_DEFAULTS, TEKNO_LISTING_DEFAULTS, TEKNO_PAGE_DEFAULTS, TECH_ICON_KEYS, type DealOfDayProps, type HeroSlide, type HeroTile, type MegaItem, type ServicesProps, type TechHeroProps, type TechIcon, type TeknoCardSettings, type TeknoFeaturesProps, type TeknoCartSettings, type TeknoInstallments, type TeknoListingSettings, type TeknoPageSettings, type TeknoSettings, type TeknoTabsProps, type TeknoTestimonialsProps } from "@/themes/store/tekno/types";
+import { INSTALLMENT_MONTHS, TEKNO_CARD_DEFAULTS, TEKNO_CART_DEFAULTS, TEKNO_LISTING_DEFAULTS, TEKNO_PAGE_DEFAULTS, TECH_ICON_KEYS, type BuyTogetherProps, type CompareTableProps, type DealOfDayProps, type DeviceFinderProps, type FinderBrand, type FinderModel, type HeroSlide, type InstallmentsSectionProps, type TradeInProps, type HeroTile, type MegaItem, type ServicesProps, type TechHeroProps, type TechIcon, type TeknoCardSettings, type TeknoFeaturesProps, type TeknoCartSettings, type TeknoInstallments, type TeknoListingSettings, type TeknoPageSettings, type TeknoSettings, type TeknoTabsProps, type TeknoTestimonialsProps } from "@/themes/store/tekno/types";
 import { ColorChoice } from "./rawaq-forms";
 import { ImagePick, LibrarySectionForm, LinkField, Text, toLocalInput, type Errors, type Media } from "./library-forms";
 import { Card, FeaturesForm, TestimonialsForm, move, type FeatureIcon } from "./section-forms";
@@ -571,6 +571,166 @@ export function TeknoCartForm({ settings, onChange }: SettingsProps) {
         </Field>
       ) : null}
       <SwitchRow title={c.notes} description={c.notesHint} checked={cart.order_notes} onCheckedChange={(v) => set({ order_notes: v })} />
+    </div>
+  );
+}
+
+/** Products picked from the store (in the order of the store's list). */
+function ProductsPick({ id, label, hint, value, onChange, error, max }: { id: string; label: string; hint?: string; value: number[]; onChange: (ids: number[]) => void; error?: string; max: number }) {
+  const products = useProductChoices();
+  const options = (products.data ?? []).map((p) => ({ value: String(p.id), label: p.name }));
+  return (
+    <Field label={label} hint={hint} htmlFor={id} error={error}>
+      <MultiSelect id={id} value={value.map(String)} onChange={(v) => onChange(v.slice(0, max).map(Number))} options={options} countLabel={(n) => `${n}`} />
+    </Field>
+  );
+}
+
+export function DeviceFinderForm({ props, onChange, errors }: Props<DeviceFinderProps>) {
+  const f = k.finder;
+  const set = (patch: Partial<DeviceFinderProps>) => onChange({ ...props, ...patch });
+  const setBrand = (b: number, patch: Partial<FinderBrand>) => set({ brands: props.brands.map((x, i) => (i === b ? { ...x, ...patch } : x)) });
+  const setModel = (b: number, m: number, patch: Partial<FinderModel>) => setBrand(b, { models: props.brands[b].models.map((x, i) => (i === m ? { ...x, ...patch } : x)) });
+  return (
+    <div className="flex flex-col gap-4">
+      <Text id="df-kicker" label={sf.kicker} value={props.kicker} onChange={(v) => set({ kicker: v })} error={errors.kicker} max={50} />
+      <Text id="df-title" label={sf.title} value={props.title} onChange={(v) => set({ title: v ?? "" })} error={errors.title} max={80} required />
+      <Text id="df-text" label={sf.text} value={props.text} onChange={(v) => set({ text: v })} error={errors.text} max={200} area />
+      <p className="text-sm font-semibold">{f.brands}</p>
+      {errors.brands ? <p className="text-xs text-danger">{errors.brands}</p> : null}
+      {props.brands.map((brand, b) => (
+        <Card key={b} title={brand.name || f.brand(b + 1)} removeLabel={sf.remove} onRemove={props.brands.length > 1 ? () => set({ brands: props.brands.filter((_, i) => i !== b) }) : undefined}>
+          <Text id={`df-${b}-name`} label={f.brandName} value={brand.name} onChange={(v) => setBrand(b, { name: v ?? "" })} error={errors[`brands.${b}.name`]} max={30} required />
+          {brand.models.map((model, m) => (
+            <div key={m} className="flex flex-col gap-3 rounded-xl border border-border p-3">
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <Text id={`df-${b}-${m}-name`} label={f.model(m + 1)} value={model.name} onChange={(v) => setModel(b, m, { name: v ?? "" })} error={errors[`brands.${b}.models.${m}.name`]} max={40} required />
+                </div>
+                {brand.models.length > 1 ? (
+                  <Button size="sm" variant="ghost" onClick={() => setBrand(b, { models: brand.models.filter((_, i) => i !== m) })}>
+                    {sf.remove}
+                  </Button>
+                ) : null}
+              </div>
+              <ProductsPick id={`df-${b}-${m}-products`} label={f.products} value={model.product_ids} onChange={(ids) => setModel(b, m, { product_ids: ids })} error={errors[`brands.${b}.models.${m}.product_ids`]} max={8} />
+              <p className="text-xs text-ink-3">{f.viewAll}</p>
+              <LinkField value={model.link} onChange={(link) => setModel(b, m, { link })} errors={errors} prefix={`brands.${b}.models.${m}.link`} />
+            </div>
+          ))}
+          {brand.models.length < 50 ? (
+            <Button size="sm" variant="outline" onClick={() => setBrand(b, { models: [...brand.models, { name: "", product_ids: [], link: ALL }] })}>
+              <Plus />
+              {f.addModel}
+            </Button>
+          ) : null}
+        </Card>
+      ))}
+      {props.brands.length < 20 ? (
+        <Button variant="outline" onClick={() => set({ brands: [...props.brands, { name: "", models: [{ name: "", product_ids: [], link: ALL }] }] })}>
+          <Plus />
+          {f.addBrand}
+        </Button>
+      ) : null}
+      <div className="flex flex-col gap-3 border-t border-border pt-4">
+        <Text id="df-type-label" label={f.typeLabel} value={props.type_label} onChange={(v) => set({ type_label: v })} error={errors.type_label} max={30} />
+        <p className="text-xs text-ink-3">{f.typesHint}</p>
+        <TextList label={f.types} values={props.types} onChange={(types) => set({ types })} max={8} length={30} itemLabel={f.type} addLabel={f.addType} error={errors.types} />
+      </div>
+    </div>
+  );
+}
+
+export function CompareTableForm({ props, onChange, errors }: Props<CompareTableProps>) {
+  const c = k.compare;
+  const products = useProductChoices();
+  const names = new Map((products.data ?? []).map((p) => [p.id, p.name]));
+  const picked = props.product_ids.map((pid) => ({ value: String(pid), label: names.get(pid) ?? `#${pid}` }));
+  const set = (patch: Partial<CompareTableProps>) => onChange({ ...props, ...patch });
+  const setRow = (i: number, patch: Partial<CompareTableProps["rows"][number]>) => set({ rows: props.rows.map((r, j) => (j === i ? { ...r, ...patch } : r)) });
+  return (
+    <div className="flex flex-col gap-4">
+      <Text id="ct-kicker" label={sf.kicker} value={props.kicker} onChange={(v) => set({ kicker: v })} error={errors.kicker} max={50} />
+      <Text id="ct-title" label={sf.title} value={props.title} onChange={(v) => set({ title: v ?? "" })} error={errors.title} max={80} required />
+      <ProductsPick id="ct-products" label={c.products} value={props.product_ids} onChange={(ids) => set({ product_ids: ids, recommended_id: ids.includes(props.recommended_id ?? -1) ? props.recommended_id : null, rows: props.rows.map((r) => ({ ...r, best_id: r.best_id !== null && ids.includes(r.best_id) ? r.best_id : null })) })} error={errors.product_ids} max={4} />
+      <Field label={c.recommended} error={errors.recommended_id}>
+        <Select value={props.recommended_id === null ? "" : String(props.recommended_id)} onValueChange={(v) => set({ recommended_id: v === "" ? null : Number(v) })} options={picked} emptyLabel={c.none} searchable={false} />
+      </Field>
+      <p className="text-sm font-semibold">{c.rows}</p>
+      <p className="text-xs text-ink-3">{c.rowsHint}</p>
+      {props.rows.map((row, i) => (
+        <Card key={i} title={row.label || c.row(i + 1)} removeLabel={sf.remove} onRemove={() => set({ rows: props.rows.filter((_, j) => j !== i) })} onUp={i > 0 ? () => set({ rows: move(props.rows, i, i - 1) }) : undefined} onDown={i < props.rows.length - 1 ? () => set({ rows: move(props.rows, i, i + 1) }) : undefined}>
+          <Text id={`ct-row-${i}`} label={sf.title} value={row.label} onChange={(v) => setRow(i, { label: v ?? "" })} error={errors[`rows.${i}.label`]} max={60} required />
+          <Field label={c.best} error={errors[`rows.${i}.best_id`]}>
+            <Select value={row.best_id === null ? "" : String(row.best_id)} onValueChange={(v) => setRow(i, { best_id: v === "" ? null : Number(v) })} options={picked} emptyLabel={c.none} searchable={false} />
+          </Field>
+        </Card>
+      ))}
+      {props.rows.length < 12 ? (
+        <Button variant="outline" onClick={() => set({ rows: [...props.rows, { label: "", best_id: null }] })}>
+          <Plus />
+          {c.addRow}
+        </Button>
+      ) : null}
+      <SwitchRow title={c.showPrice} checked={props.show_price} onCheckedChange={(v) => set({ show_price: v })} />
+      <SwitchRow title={c.showAdd} checked={props.show_add} onCheckedChange={(v) => set({ show_add: v })} />
+    </div>
+  );
+}
+
+export function BuyTogetherForm({ props, onChange, errors }: Props<BuyTogetherProps>) {
+  const g = k.together;
+  const set = (patch: Partial<BuyTogetherProps>) => onChange({ ...props, ...patch });
+  return (
+    <div className="flex flex-col gap-4">
+      <Text id="bt-kicker" label={sf.kicker} value={props.kicker} onChange={(v) => set({ kicker: v })} error={errors.kicker} max={50} />
+      <Text id="bt-title" label={sf.title} value={props.title} onChange={(v) => set({ title: v ?? "" })} error={errors.title} max={80} required />
+      <ProductPick id="bt-product" label={g.product} value={props.product_id} onChange={(v) => set({ product_id: v, accessory_ids: props.accessory_ids.filter((x) => x !== v) })} error={errors.product_id} />
+      <ProductsPick id="bt-accessories" label={g.accessories} value={props.accessory_ids} onChange={(ids) => set({ accessory_ids: ids.filter((x) => x !== props.product_id) })} error={errors.accessory_ids ?? errors["accessory_ids.0"]} max={3} />
+      <p className="text-xs text-ink-3">{g.hint}</p>
+      <Text id="bt-button" label={sf.buttonLabel} value={props.button_label} onChange={(v) => set({ button_label: v ?? "" })} error={errors.button_label} max={40} required />
+    </div>
+  );
+}
+
+export function InstallmentsSectionForm({ props, onChange, errors }: Props<InstallmentsSectionProps>) {
+  const n = k.installmentsSection;
+  const set = (patch: Partial<InstallmentsSectionProps>) => onChange({ ...props, ...patch });
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="rounded-md bg-surface-2 px-3 py-2 text-xs text-ink-2">{n.hint}</p>
+      <Text id="is-kicker" label={sf.kicker} value={props.kicker} onChange={(v) => set({ kicker: v })} error={errors.kicker} max={50} />
+      <Text id="is-title" label={sf.title} value={props.title} onChange={(v) => set({ title: v ?? "" })} error={errors.title} max={80} required />
+      <Text id="is-text" label={sf.text} value={props.text} onChange={(v) => set({ text: v })} error={errors.text} max={200} area />
+      <ProductPick id="is-product" label={n.product} hint={n.productHint} value={props.product_id} onChange={(v) => set({ product_id: v })} error={errors.product_id} optional />
+      <Field label={n.providers}>
+        <Segmented value={props.providers === null ? "settings" : "own"} onChange={(v) => set({ providers: v === "settings" ? null : (props.providers ?? []) })} options={[{ value: "settings", label: n.settingsProviders }, { value: "own", label: n.ownProviders }]} />
+      </Field>
+      {props.providers !== null ? <TextList label={n.providers} values={props.providers} onChange={(providers) => set({ providers })} max={6} length={30} itemLabel={k.installments.provider} addLabel={k.installments.addProvider} error={errors.providers} /> : null}
+      <Text id="is-note" label={n.note} value={props.note} onChange={(v) => set({ note: v })} error={errors.note} max={120} />
+    </div>
+  );
+}
+
+export function TradeInForm({ props, onChange, errors }: Props<TradeInProps>) {
+  const r = k.tradeIn;
+  const set = (patch: Partial<TradeInProps>) => onChange({ ...props, ...patch });
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="rounded-md bg-surface-2 px-3 py-2 text-xs text-ink-2">{r.hint}</p>
+      <Text id="ti-kicker" label={sf.kicker} value={props.kicker} onChange={(v) => set({ kicker: v })} error={errors.kicker} max={30} />
+      <Text id="ti-title" label={sf.title} value={props.title} onChange={(v) => set({ title: v ?? "" })} error={errors.title} max={80} required />
+      <Text id="ti-text" label={sf.text} value={props.text} onChange={(v) => set({ text: v })} error={errors.text} max={200} area />
+      <Field label={r.steps} error={errors.steps}>
+        <div className="flex flex-col gap-2">
+          {[0, 1, 2].map((i) => (
+            <Input key={i} aria-label={r.step(i + 1)} maxLength={30} value={props.steps[i] ?? ""} onChange={(e) => set({ steps: [0, 1, 2].map((j) => (j === i ? e.target.value : (props.steps[j] ?? ""))) })} />
+          ))}
+        </div>
+      </Field>
+      <TextList label={r.deviceTypes} values={props.device_types} onChange={(device_types) => set({ device_types })} max={8} length={30} itemLabel={r.deviceType} addLabel={r.addDeviceType} error={errors.device_types} />
+      <TextList label={r.conditions} values={props.conditions} onChange={(conditions) => set({ conditions })} max={6} length={30} itemLabel={r.condition} addLabel={r.addCondition} error={errors.conditions} />
+      <Text id="ti-button" label={sf.buttonLabel} value={props.button_label} onChange={(v) => set({ button_label: v ?? "" })} error={errors.button_label} max={30} required />
     </div>
   );
 }

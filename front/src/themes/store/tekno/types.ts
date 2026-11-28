@@ -155,6 +155,23 @@ export type DealOfDayProps = {
   show_installment: boolean;
 };
 
+/** «لاقي الإكسسوار المناسب لجهازك»: brand → model → (kind); each model its products and a «شوف الكل» link. */
+export type FinderModel = { name: string; product_ids: number[]; link: Link };
+export type FinderBrand = { name: string; models: FinderModel[] };
+export type DeviceFinderProps = { kicker: string | null; title: string; text: string | null; brands: FinderBrand[]; type_label: string | null; types: string[] };
+
+/** «قارن قبل ما تشتري»: 2–4 products side by side; rows empty = every label they all have. */
+export type CompareTableProps = { kicker: string | null; title: string; product_ids: number[]; recommended_id: number | null; rows: Array<{ label: string; best_id: number | null }>; show_price: boolean; show_add: boolean };
+
+/** «كمّل جهازك ووفّر»: the device (always in) and 1–3 accessories. Required to save (null only just added). */
+export type BuyTogetherProps = { kicker: string | null; title: string; product_id: number | null; accessory_ids: number[]; button_label: string };
+
+/** «قسّط جهازك على راحتك»: the months of «التقسيط» on one product (null: the newest); providers null = the settings'. */
+export type InstallmentsSectionProps = { kicker: string | null; title: string; text: string | null; product_id: number | null; providers: string[] | null; note: string | null };
+
+/** «بدّل جهازك القديم»: a short form that opens the store's WhatsApp with the answers (nothing stored). */
+export type TradeInProps = { kicker: string | null; title: string; text: string | null; steps: string[]; device_types: string[]; conditions: string[]; button_label: string };
+
 export type ServicesProps = { title: string | null; items: Array<{ icon: TechIcon; title: string; text: string | null }> };
 
 /** «تيكنو» extends three library types: 5 trust items with its icons, a kicker on the tabs, the product on a written review. */
@@ -178,6 +195,11 @@ export type TeknoSection =
   | S<"testimonials", TeknoTestimonialsProps>
   | S<"faq", FaqProps>
   | S<"cta", CtaProps>
+  | S<"device_finder", DeviceFinderProps>
+  | S<"compare_table", CompareTableProps>
+  | S<"buy_together", BuyTogetherProps>
+  | S<"installments", InstallmentsSectionProps>
+  | S<"trade_in", TradeInProps>
   | S<"ai", AiSectionProps>;
 export type TeknoSectionType = TeknoSection["type"];
 
@@ -187,4 +209,8 @@ export type TeknoData = DesignData & {
   category_tiles?: Record<string, CategoryTile[]>;
   /** The cart's suggestions (offers or newest), when the merchant turned them on. */
   cart_products?: ProductCard[];
+  /** «قارن قبل ما تشتري»: each table's products and their rows by label (values by product id). */
+  compare?: Record<string, { products: ProductCard[]; rows: Array<{ label: string; group: string; values: Record<string, string | null> }> }>;
+  /** The finder's products' category names (its «النوع» select). */
+  product_categories?: Record<string, string[]>;
 };

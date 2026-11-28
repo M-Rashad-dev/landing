@@ -27,6 +27,7 @@ final class TeknoStoreDesign extends StoreThemeDesign
     public const SECTION_TYPES = [
         'tech_hero', 'features', 'categories', 'deal_of_day', 'product_tabs', 'products', 'banners', 'countdown',
         'video', 'brands', 'services', 'testimonials', 'faq', 'cta',
+        'device_finder', 'compare_table', 'buy_together', 'installments', 'trade_in',
     ];
 
     public const MAX_SECTIONS = 30;
@@ -182,6 +183,8 @@ final class TeknoStoreDesign extends StoreThemeDesign
                 self::section('categories', ['title' => (string) $t('categories_title'), 'description' => null, 'category_ids' => [], 'shape' => 'circle', 'layout' => 'grid', 'columns_desktop' => 8, 'columns_mobile' => 4]),
                 // In the order a saved section has it (the starter design saves unchanged).
                 self::section('product_tabs', ['title' => (string) $t('tabs.title'), 'description' => null, 'limit' => 10, 'tabs' => [$tab('best_sellers'), $tab('latest'), $tab('offers')], 'kicker' => (string) $t('tabs.kicker')]),
+                // The example is the store's newest product until the merchant picks one.
+                self::section('installments', ['kicker' => (string) $t('installments_section.kicker'), 'title' => (string) $t('installments_section.title'), 'text' => (string) $t('installments_section.text'), 'product_id' => null, 'providers' => null, 'note' => null]),
                 // Hidden until the merchant puts his own brands (names or logos) in it.
                 [...$brands, 'visible' => false],
                 self::section('services', ['title' => (string) $t('services.title'), 'items' => (array) $t('services.items')]),

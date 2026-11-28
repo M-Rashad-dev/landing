@@ -18,6 +18,7 @@ import { embedUrl, youtubePoster, type BannersProps, type BrandsProps, type Cate
 import { TeknoCard } from "./card";
 import { dealStock, dealTimeLeft } from "./deal";
 import { installmentOf } from "./installments";
+import { BuyTogether, CompareTable, DeviceFinder, InstallmentsBlock, TradeIn } from "./sections-shop";
 import { Empty, Head, Money, Photo, Stars, useImage } from "./parts";
 import { useInstallments, useTekno } from "./root";
 import type { DealOfDayProps, HeroSlide, ServicesProps, TechHeroProps, TechIcon, TeknoFeaturesProps, TeknoSection, TeknoTabsProps, TeknoTestimonialsProps } from "./types";
@@ -667,6 +668,16 @@ export function SectionView({ section }: { section: TeknoSection }) {
       return <Faq props={section.props} />;
     case "cta":
       return <Cta id={id} props={section.props} />;
+    case "device_finder":
+      return <DeviceFinder id={id} props={section.props} />;
+    case "compare_table":
+      return <CompareTable id={id} props={section.props} />;
+    case "buy_together":
+      return <BuyTogether id={id} props={section.props} />;
+    case "installments":
+      return <InstallmentsBlock id={id} props={section.props} />;
+    case "trade_in":
+      return <TradeIn props={section.props} />;
     case "ai":
       return <StoreAiSection section={section} themeKey="tekno_store" />;
   }

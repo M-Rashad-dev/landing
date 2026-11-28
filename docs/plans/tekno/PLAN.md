@@ -500,3 +500,13 @@ setting; empty/loading/error states; front + back tests. Send the owner the comp
   `tekno/pages/pages.test.tsx` (8).
 - Decisions: DECISIONS.md «تيكنو shopping pages». Nothing for the owner to do.
 
+### T3 — «تيكنو» home sections part 2 (2026-11-28) — done, waiting for the owner's review
+- **Back**: `StoreSections` `device_finder` / `compare_table` / `buy_together` / `installments` / `trade_in` (rules + clean,
+  `ids()`), `TeknoStoreDesign` offers them and starts with «قسّط جهازك»; `StoreDesigner::data()` sends each model's
+  products (one query) with their category names, the compare rows (`ProductCompare`), the bundle and the example.
+- **Front**: `themes/store/tekno/sections-shop.tsx` (the five sections), shared `shared/add-all.ts` («رواق» uses it too),
+  Builder forms, gallery looks, new-section copy from the mockup.
+- **Tests**: back `TeknoStoreDesignTest` (saving and data of the five, validation); front
+  `tekno/sections-shop.test.tsx` (5).
+- Decisions: DECISIONS.md «تيكنو home sections part 2». Nothing for the owner to do.
+

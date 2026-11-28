@@ -86,11 +86,12 @@ it('switches a store that bought «تيكنو» to its electronics starter desig
         ->assertJsonPath('data.draft.settings.installments.card_months', 12)
         ->assertJsonPath('data.draft.settings.mega_menu', ['enabled' => true, 'items' => []]);
     $sections = $res->json('data.draft.sections');
-    expect(array_column($sections, 'type'))->toBe(['tech_hero', 'features', 'categories', 'product_tabs', 'brands', 'services', 'testimonials'])
+    expect(array_column($sections, 'type'))->toBe(['tech_hero', 'features', 'categories', 'product_tabs', 'installments', 'brands', 'services', 'testimonials'])
         ->and(count($sections[1]['props']['items']))->toBe(5)
         ->and(array_column($sections[3]['props']['tabs'], 'source'))->toBe(['best_sellers', 'latest', 'offers'])
         // The brands wait hidden for the merchant's own.
-        ->and($sections[4]['visible'])->toBeFalse()
+        ->and($sections[4]['props']['product_id'])->toBeNull()
+        ->and($sections[5]['visible'])->toBeFalse()
         ->and($res->json('data.data.links'))->toHaveKeys([$sections[0]['id'].':0', $sections[0]['id'].':0:second', $sections[0]['id'].':tile:1'])
         ->and($res->json('data.data.links')[$sections[0]['id'].':tile:0'])->toBe('/products?q='.rawurlencode('سماعات'));
 
@@ -259,5 +260,69 @@ it('keeps its product page, category pages and cart settings, reads their defaul
     saveDesign($draft)->assertStatus(422)->assertJsonValidationErrors([
         'draft.settings.product_page.promises', 'draft.settings.product_page.promises.0.icon', 'draft.settings.product_page.promises.0.text',
         'draft.settings.product_page.box_table', 'draft.settings.listing.columns_desktop', 'draft.settings.listing.spec_filters', 'draft.settings.cart.suggestions',
+    ]);
+});
+
+it('saves its stage T3 sections and sends what they show: each model\'s products, the compared rows, the bundle and the example', function () {
+    $owner = teknoOwner();
+    [$cases, $laptop, $air, $mouse, $case, $charger] = asTenant($owner, function () {
+        $cases = Category::query()->create(['name' => 'جرابات', 'slug' => 'cases', 'depth' => 0, 'position' => 0, 'is_visible' => true]);
+        $laptop = Product::factory()->create(['name' => 'لابتوب برو', 'in_store' => true, 'price' => '24999.00']);
+        $air = Product::factory()->create(['name' => 'لابتوب إير', 'in_store' => true, 'price' => '19999.00']);
+        $mouse = Product::factory()->create(['name' => 'ماوس', 'in_store' => true, 'price' => '450.00', 'compare_at_price' => '600.00']);
+        $case = Product::factory()->create(['name' => 'جراب', 'in_store' => true]);
+        $charger = Product::factory()->create(['name' => 'شاحن', 'in_store' => true]);
+        $case->categories()->attach($cases->id);
+        foreach ([[$laptop, 'Core i5', '16GB'], [$air, 'Core i7', null]] as [$p, $cpu, $ram]) {
+            $table = $p->specTables()->create(['name' => 'الأداء', 'position' => 0]);
+            $table->rows()->create(['label' => 'المعالج', 'value' => $cpu, 'position' => 0]);
+            if ($ram) {
+                $table->rows()->create(['label' => 'الرامات', 'value' => $ram, 'position' => 1]);
+            }
+        }
+
+        return [$cases, $laptop, $air, $mouse, $case, $charger];
+    });
+    $draft = designDraft();
+    $draft['sections'] = [
+        ['id' => 'finder00001', 'type' => 'device_finder', 'visible' => true, 'props' => ['kicker' => null, 'title' => 'لاقي الإكسسوار', 'text' => null, 'type_label' => 'النوع', 'types' => ['جرابات'], 'brands' => [
+            ['name' => 'نوفا', 'models' => [['name' => 'نوفا X 12', 'product_ids' => [$charger->id, $case->id], 'link' => ['type' => 'category', 'target_id' => $cases->id, 'url' => null]]]],
+        ]]],
+        ['id' => 'compare0001', 'type' => 'compare_table', 'visible' => true, 'props' => ['kicker' => null, 'title' => 'قارن', 'product_ids' => [$laptop->id, $air->id], 'recommended_id' => $air->id, 'rows' => [['label' => 'المعالج', 'best_id' => $air->id]], 'show_price' => true, 'show_add' => true]],
+        ['id' => 'together001', 'type' => 'buy_together', 'visible' => true, 'props' => ['kicker' => null, 'title' => 'كمّل جهازك', 'product_id' => $laptop->id, 'accessory_ids' => [$mouse->id, $charger->id], 'button_label' => 'أضف التلاتة للسلة']],
+        ['id' => 'install0001', 'type' => 'installments', 'visible' => true, 'props' => ['kicker' => null, 'title' => 'قسّط', 'text' => null, 'product_id' => null, 'providers' => ['valU'], 'note' => null]],
+        ['id' => 'tradein0001', 'type' => 'trade_in', 'visible' => true, 'props' => ['kicker' => 'Trade-in', 'title' => 'بدّل جهازك', 'text' => null, 'steps' => ['ابعت', 'نقيّم', 'خصم'], 'device_types' => ['موبايل', 'لابتوب'], 'conditions' => ['ممتاز', 'كويس'], 'button_label' => 'ابعت على واتساب']],
+    ];
+    saveDesign($draft)->assertOk();
+
+    $data = $this->getJson('/api/v1/dashboard/store/design')->assertOk()->json('data.data');
+    expect(array_column($data['products']['finder00001:0:0'], 'name'))->toBe(['شاحن', 'جراب'])
+        ->and($data['links']['finder00001:0:0'])->toBe('/categories/cases')
+        ->and($data['product_categories'][(string) $case->id])->toBe(['جرابات'])
+        ->and($data['product_categories'][(string) $charger->id])->toBe([])
+        ->and(array_column($data['compare']['compare0001']['rows'], 'label'))->toBe(['المعالج', 'الرامات'])
+        ->and($data['compare']['compare0001']['rows'][1]['values'][(string) $air->id])->toBeNull()
+        ->and(array_column($data['products']['together001'], 'name'))->toBe(['لابتوب برو', 'ماوس', 'شاحن'])
+        // No product picked: the newest one is the example.
+        ->and(array_column($data['products']['install0001'], 'id'))->toBe([$charger->id]);
+});
+
+it('checks its stage T3 sections', function () {
+    $owner = teknoOwner();
+    [$a, $b, $c] = asTenant($owner, fn () => [Product::factory()->create(['in_store' => true]), Product::factory()->create(['in_store' => true]), Product::factory()->create(['in_store' => true])]);
+    $draft = designDraft();
+    $draft['sections'] = [
+        ['id' => 'finder00001', 'type' => 'device_finder', 'visible' => true, 'props' => ['kicker' => null, 'title' => '', 'text' => null, 'type_label' => null, 'types' => [], 'brands' => [['name' => 'نوفا', 'models' => [['name' => '', 'product_ids' => array_fill(0, 9, $a->id), 'link' => ['type' => 'url', 'target_id' => null, 'url' => 'javascript:x']]]]]]],
+        ['id' => 'compare0001', 'type' => 'compare_table', 'visible' => true, 'props' => ['kicker' => null, 'title' => 'قارن', 'product_ids' => [$a->id], 'recommended_id' => $c->id, 'rows' => [['label' => 'المعالج', 'best_id' => $c->id]], 'show_price' => true, 'show_add' => true]],
+        ['id' => 'together001', 'type' => 'buy_together', 'visible' => true, 'props' => ['kicker' => null, 'title' => 'كمّل', 'product_id' => $a->id, 'accessory_ids' => [$a->id, $b->id, $c->id, $b->id], 'button_label' => '']],
+        ['id' => 'install0001', 'type' => 'installments', 'visible' => true, 'props' => ['kicker' => null, 'title' => 'قسّط', 'text' => null, 'product_id' => null, 'providers' => array_fill(0, 7, 'x'), 'note' => null]],
+        ['id' => 'tradein0001', 'type' => 'trade_in', 'visible' => true, 'props' => ['kicker' => null, 'title' => 'بدّل', 'text' => null, 'steps' => ['ابعت', 'نقيّم'], 'device_types' => [], 'conditions' => ['ممتاز'], 'button_label' => 'ابعت']],
+    ];
+    saveDesign($draft)->assertStatus(422)->assertJsonValidationErrors([
+        'draft.sections.0.props.title', 'draft.sections.0.props.brands.0.models.0.name', 'draft.sections.0.props.brands.0.models.0.product_ids', 'draft.sections.0.props.brands.0.models.0.link.url',
+        'draft.sections.1.props.product_ids', 'draft.sections.1.props.recommended_id', 'draft.sections.1.props.rows.0.best_id',
+        'draft.sections.2.props.accessory_ids', 'draft.sections.2.props.accessory_ids.0', 'draft.sections.2.props.button_label',
+        'draft.sections.3.props.providers',
+        'draft.sections.4.props.steps', 'draft.sections.4.props.device_types',
     ]);
 });

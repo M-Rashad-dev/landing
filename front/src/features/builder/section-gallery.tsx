@@ -1,6 +1,6 @@
 "use client";
 
-import { Atom, MonitorSmartphone, Wrench, Zap, BookOpen, ClipboardList, Newspaper, SplitSquareHorizontal, CalendarClock, ChefHat, CircleHelp, Clock, Columns3, Droplets, Flower2, GalleryHorizontalEnd, Gem, Grid3x3, Images, LayoutGrid, ListChecks, ListOrdered, MapPin, MessageCircle, Package, MessageSquareQuote, PanelsTopLeft, PlaySquare, Smartphone, Sparkles, Star, Text, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import { Atom, MonitorSmartphone, PackagePlus, Percent, Repeat, Scale, SearchCheck, Wrench, Zap, BookOpen, ClipboardList, Newspaper, SplitSquareHorizontal, CalendarClock, ChefHat, CircleHelp, Clock, Columns3, Droplets, Flower2, GalleryHorizontalEnd, Gem, Grid3x3, Images, LayoutGrid, ListChecks, ListOrdered, MapPin, MessageCircle, Package, MessageSquareQuote, PanelsTopLeft, PlaySquare, Smartphone, Sparkles, Star, Text, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import { Dialog, DialogBody, DialogContent, DialogHeader } from "@/components/ui/overlay";
 import type { MyAiSection } from "@/features/ai-designer/api";
 import { MySectionsGalleryBlock } from "@/features/ai-designer/my-sections";
@@ -57,6 +57,11 @@ export const SECTION_LOOK: Record<AnySectionType, { icon: LucideIcon; tint: stri
   tech_hero: { icon: MonitorSmartphone, tint: "bg-blue-100 text-blue-700" },
   deal_of_day: { icon: Zap, tint: "bg-lime-100 text-lime-800" },
   services: { icon: Wrench, tint: "bg-cyan-100 text-cyan-700" },
+  device_finder: { icon: SearchCheck, tint: "bg-indigo-100 text-indigo-700" },
+  compare_table: { icon: Scale, tint: "bg-blue-100 text-blue-700" },
+  buy_together: { icon: PackagePlus, tint: "bg-emerald-100 text-emerald-700" },
+  installments: { icon: Percent, tint: "bg-lime-100 text-lime-800" },
+  trade_in: { icon: Repeat, tint: "bg-slate-200 text-slate-800" },
   ai: { icon: Sparkles, tint: "bg-gradient-to-br from-violet-100 to-pink-100 text-violet-700" },
 };
 
