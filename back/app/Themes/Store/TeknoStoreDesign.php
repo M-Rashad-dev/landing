@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Themes\Store;
 
 use App\Rules\TenantExists;
+use App\Themes\Store\Concerns\PageSettingsGroups;
 use Illuminate\Validation\Rule;
 
 /**
@@ -14,10 +15,13 @@ use Illuminate\Validation\Rule;
  * «تابع طلبك» and a search with a category select; a footer «المساعدة» column of chosen store pages; the «كل
  * الأقسام» mega menu; its product card (spec chips, «قارن», installment or stock line); and «التقسيط», shown on
  * cards and blocks as an approximate monthly amount (display only, never a way to pay). Its own sections: the
- * opening slider with side tiles, «عرض اليوم» and «الضمان وخدمة ما بعد البيع».
+ * opening slider with side tiles, «عرض اليوم» and «الضمان وخدمة ما بعد البيع». Its own product, category, compare,
+ * wishlist, cart and checkout pages, with the product page, category pages and cart settings groups (stage T2).
  */
 final class TeknoStoreDesign extends StoreThemeDesign
 {
+    use PageSettingsGroups;
+
     public const KEY = 'tekno_store';
 
     public const SECTION_TYPES = [
@@ -27,7 +31,7 @@ final class TeknoStoreDesign extends StoreThemeDesign
 
     public const MAX_SECTIONS = 30;
 
-    public const SETTINGS_GROUPS = ['look', 'header', 'footer', 'general', 'mega_menu', 'product_card', 'installments'];
+    public const SETTINGS_GROUPS = ['look', 'header', 'footer', 'general', 'mega_menu', 'product_card', 'installments', 'product_page', 'listing', 'cart'];
 
     public const DEFAULT_COLORS = ['primary' => '#2563eb', 'secondary' => '#22d3ee', 'background' => '#f2f4f8', 'text' => '#0b1220'];
 
@@ -74,6 +78,63 @@ final class TeknoStoreDesign extends StoreThemeDesign
         'note' => null,
     ];
 
+    /**
+     * The product page (designs saved before T2 read these). Besides the shared keys: up to 3 promises under the
+     * buttons, the spec rows read as the brand and the model, the tables shown in their own tabs («في العلبة»,
+     * «الضمان»), and the delivery line by governorate.
+     */
+    public const PAGE_DEFAULTS = [
+        'gallery' => 'thumbs',
+        'zoom' => true,
+        'description' => true,
+        'reviews' => true,
+        'whatsapp_ask' => false,
+        'related_enabled' => true,
+        'related' => 'similar',
+        'sticky_bar' => true,
+        'sticky_buttons' => 'cart',
+        'viewers' => ['enabled' => false, 'min' => 40, 'max' => 120, 'every' => 15],
+        'delivery' => true,
+    ];
+
+    public const PROMISES_MAX = 3;
+
+    /** Category, all-products and offers pages; `spec_filters`: the merchant's filterable spec rows in the filters. */
+    public const LISTING_DEFAULTS = [
+        'columns_desktop' => 4,
+        'columns_mobile' => 2,
+        'banner' => true,
+        'subcategories' => 'chips',
+        'filters' => 'open',
+        'spec_filters' => true,
+    ];
+
+    public const CART_DEFAULTS = [
+        'free_shipping_bar' => true,
+        'suggestions_enabled' => true,
+        'suggestions' => 'offers',
+        'order_notes' => false,
+    ];
+
+    /**
+     * The product page's defaults with their Arabic texts.
+     *
+     * @return array<string, mixed>
+     */
+    public static function pageDefaults(): array
+    {
+        $t = (array) __('themes/store/tekno.product_page');
+
+        return [
+            ...self::PAGE_DEFAULTS,
+            'promises' => (array) $t['promises'],
+            'brand_label' => (string) $t['brand_label'],
+            'model_label' => (string) $t['model_label'],
+            'box_table' => (string) $t['box_table'],
+            'warranty_table' => (string) $t['warranty_table'],
+        ];
+    }
+
     /** @return array{settings: array<string, mixed>, sections: list<array<string, mixed>>} */
     public function defaults(?int $logoMediaId = null): array
     {
@@ -95,6 +156,9 @@ final class TeknoStoreDesign extends StoreThemeDesign
                 'mega_menu' => ['enabled' => true, 'items' => []],
                 'product_card' => [...self::CARD_DEFAULTS, 'badge_label' => (string) $t('card.badge_label')],
                 'installments' => [...self::INSTALLMENTS_DEFAULTS, 'providers' => (array) $t('installments.providers')],
+                'product_page' => self::pageDefaults(),
+                'listing' => self::LISTING_DEFAULTS,
+                'cart' => self::CART_DEFAULTS,
             ],
             'sections' => [
                 self::section('tech_hero', [
@@ -162,6 +226,19 @@ final class TeknoStoreDesign extends StoreThemeDesign
             "{$p}.settings.installments.providers" => ['present', 'array', 'max:'.self::INSTALLMENT_PROVIDERS],
             "{$p}.settings.installments.providers.*" => $text(30, true),
             "{$p}.settings.installments.note" => $text(120),
+            // The page groups came with T2: designs saved before read their defaults.
+            ...$this->productPageRules($p),
+            "{$p}.settings.product_page.promises" => ['sometimes', 'array', 'max:'.self::PROMISES_MAX],
+            "{$p}.settings.product_page.promises.*.icon" => ['required', Rule::in(StoreSections::TECH_ICONS)],
+            "{$p}.settings.product_page.promises.*.text" => $text(40, true),
+            "{$p}.settings.product_page.brand_label" => $text(30),
+            "{$p}.settings.product_page.model_label" => $text(30),
+            "{$p}.settings.product_page.box_table" => $text(60),
+            "{$p}.settings.product_page.warranty_table" => $text(60),
+            "{$p}.settings.product_page.delivery" => ['sometimes', 'boolean'],
+            ...$this->listingRules($p),
+            "{$p}.settings.listing.spec_filters" => ['sometimes', 'boolean'],
+            ...$this->cartRules($p, 'order_notes'),
         ];
     }
 
@@ -265,6 +342,36 @@ final class TeknoStoreDesign extends StoreThemeDesign
                 'providers' => array_values(array_map(fn ($x) => (string) $str($x), (array) $plan['providers'])),
                 'note' => $str($plan['note'] ?? null),
             ],
+            'product_page' => $this->cleanPage((array) ($s['product_page'] ?? [])),
+            'listing' => [
+                ...$this->cleanListing((array) ($s['listing'] ?? []), self::LISTING_DEFAULTS),
+                'spec_filters' => (bool) ($s['listing']['spec_filters'] ?? self::LISTING_DEFAULTS['spec_filters']),
+            ],
+            'cart' => $this->cleanCart((array) ($s['cart'] ?? []), self::CART_DEFAULTS, 'order_notes'),
+        ];
+    }
+
+    /**
+     * The product page as stored: the shared keys, then «تيكنو»'s (a key the merchant cleared stays empty; a key
+     * an older design lacks takes its default).
+     *
+     * @param  array<string, mixed>  $g
+     * @return array<string, mixed>
+     */
+    private function cleanPage(array $g): array
+    {
+        $str = StoreSections::str(...);
+        $defaults = self::pageDefaults();
+        $g = [...$defaults, ...$g];
+
+        return [
+            ...$this->cleanProductPage($g, self::PAGE_DEFAULTS),
+            'delivery' => (bool) $g['delivery'],
+            'promises' => array_values(array_map(fn (array $x) => ['icon' => (string) $x['icon'], 'text' => (string) $str($x['text'])], (array) $g['promises'])),
+            'brand_label' => $str($g['brand_label']),
+            'model_label' => $str($g['model_label']),
+            'box_table' => $str($g['box_table']),
+            'warranty_table' => $str($g['warranty_table']),
         ];
     }
 

@@ -71,7 +71,11 @@ it('switches a store that bought «تيكنو» to its electronics starter desig
     $res = $this->getJson('/api/v1/dashboard/store/design')->assertOk()
         ->assertJsonPath('data.theme.key', 'tekno_store')
         ->assertJsonPath('data.theme.section_types', TeknoStoreDesign::SECTION_TYPES)
-        ->assertJsonPath('data.theme.settings_groups', ['look', 'header', 'footer', 'general', 'mega_menu', 'product_card', 'installments'])
+        ->assertJsonPath('data.theme.settings_groups', ['look', 'header', 'footer', 'general', 'mega_menu', 'product_card', 'installments', 'product_page', 'listing', 'cart'])
+        ->assertJsonPath('data.draft.settings.product_page.promises.0', ['icon' => 'badge-check', 'text' => 'ضمان الوكيل سنتين'])
+        ->assertJsonPath('data.draft.settings.product_page.box_table', 'في العلبة')
+        ->assertJsonPath('data.draft.settings.listing.spec_filters', true)
+        ->assertJsonPath('data.draft.settings.cart.order_notes', false)
         ->assertJsonPath('data.draft.settings.colors.primary', '#2563eb')
         ->assertJsonPath('data.draft.settings.colors.dark', '#0f1a2e')
         ->assertJsonPath('data.draft.settings.colors.deal', '#a3e635')
@@ -220,4 +224,40 @@ it('lets another theme\'s brands be names only too', function () {
     $draft['sections'] = [['id' => 'brands00001', 'type' => 'brands', 'visible' => true, 'props' => ['title' => null, 'items' => [['media_id' => null, 'name' => 'NOVA', 'link' => TEKNO_NONE], ['media_id' => null, 'name' => 'GRID', 'link' => TEKNO_NONE]]]]];
     saveDesign($draft)->assertOk();
     expect($this->getJson('/api/v1/dashboard/store/design')->json('data.draft.sections.0.props.items.0'))->toBe(['media_id' => null, 'name' => 'NOVA', 'link' => TEKNO_NONE]);
+});
+
+it('keeps its product page, category pages and cart settings, reads their defaults for a design saved before them, and checks them', function () {
+    teknoOwner();
+    $draft = designDraft();
+    // A design saved before stage T2 had none of the three groups.
+    unset($draft['settings']['product_page'], $draft['settings']['listing'], $draft['settings']['cart']);
+    saveDesign($draft)->assertOk();
+    $saved = $this->getJson('/api/v1/dashboard/store/design')->assertOk()->json('data.draft.settings');
+    expect($saved['product_page'])->toBe(TeknoStoreDesign::pageDefaults())
+        ->and($saved['listing'])->toBe(TeknoStoreDesign::LISTING_DEFAULTS)
+        ->and($saved['cart'])->toBe(TeknoStoreDesign::CART_DEFAULTS);
+
+    $draft = designDraft();
+    $draft['settings']['product_page'] = [...$draft['settings']['product_page'], 'brand_label' => null, 'promises' => [['icon' => 'headset', 'text' => ' <b>دعم فني</b> ']], 'delivery' => false];
+    $draft['settings']['listing']['spec_filters'] = false;
+    $draft['settings']['cart']['order_notes'] = true;
+    saveDesign($draft)->assertOk();
+    $saved = $this->getJson('/api/v1/dashboard/store/design')->json('data.draft.settings');
+    expect($saved['product_page']['brand_label'])->toBeNull()
+        ->and($saved['product_page']['model_label'])->toBe('الموديل')
+        ->and($saved['product_page']['promises'])->toBe([['icon' => 'headset', 'text' => 'دعم فني']])
+        ->and($saved['product_page']['delivery'])->toBeFalse()
+        ->and($saved['listing']['spec_filters'])->toBeFalse()
+        ->and($saved['cart']['order_notes'])->toBeTrue();
+
+    $draft = designDraft();
+    $draft['settings']['product_page']['promises'] = array_fill(0, 4, ['icon' => 'rocket', 'text' => '']);
+    $draft['settings']['product_page']['box_table'] = str_repeat('ب', 61);
+    $draft['settings']['listing']['columns_desktop'] = 9;
+    $draft['settings']['listing']['spec_filters'] = 'maybe';
+    $draft['settings']['cart']['suggestions'] = 'random';
+    saveDesign($draft)->assertStatus(422)->assertJsonValidationErrors([
+        'draft.settings.product_page.promises', 'draft.settings.product_page.promises.0.icon', 'draft.settings.product_page.promises.0.text',
+        'draft.settings.product_page.box_table', 'draft.settings.listing.columns_desktop', 'draft.settings.listing.spec_filters', 'draft.settings.cart.suggestions',
+    ]);
 });

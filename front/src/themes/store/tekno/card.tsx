@@ -27,7 +27,7 @@ export function splitChips(chips: ProductCard["spec_chips"], badgeLabel: string 
  * price over their minimum) or «فاضل N بس» (few units left), and a full «أضف للسلة». On a phone: the compact card of
  * the phone image (chips as one line, no button: the card opens the product).
  */
-export function TeknoCard({ product }: { product: ProductCard }) {
+export function TeknoCard({ product, action }: { product: ProductCard; /** A button on the picture's lower end corner (the wishlist's «شيل»). */ action?: React.ReactNode }) {
   const look = useTeknoCard();
   const plan = useInstallments();
   const compare = useCompare();
@@ -73,6 +73,7 @@ export function TeknoCard({ product }: { product: ProductCard }) {
           </button>
         ) : null}
         {badge ? <span className="tk-cond">{badge.value}</span> : null}
+        {action ? <span className="absolute bottom-2.5 end-2.5 z-1">{action}</span> : null}
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-2.5 @3xl:gap-[0.45rem] @3xl:p-3">
         <StoreLink href={href} className="as-sm line-clamp-2 font-extrabold leading-snug hover:text-(--as-primary)">

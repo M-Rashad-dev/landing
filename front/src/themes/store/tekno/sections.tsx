@@ -25,7 +25,7 @@ import type { DealOfDayProps, HeroSlide, ServicesProps, TechHeroProps, TechIcon,
 const t = ar.teknoStore;
 
 /** The trust strip's and services' icons: the store set plus maintenance, support and a warranty badge. */
-const TECH_ICONS: Record<TechIcon, LucideIcon> = { ...FEATURE_ICONS, wrench: Wrench, headset: Headset, "badge-check": BadgeCheck };
+export const TECH_ICONS: Record<TechIcon, LucideIcon> = { ...FEATURE_ICONS, wrench: Wrench, headset: Headset, "badge-check": BadgeCheck };
 
 /** How often the opening turns to its next slide (paused while hovered; never in the Builder). */
 const SLIDE_EVERY_MS = 6000;

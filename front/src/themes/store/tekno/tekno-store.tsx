@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import type { Selection } from "../asas/asas-store";
 import type { ThemeMode } from "../shared/context";
 import type { DesignData } from "../shared/types";
-import { BottomNav, Floaters, Footer, Header } from "./chrome";
+import { BottomNav, CompareBar, Floaters, Footer, Header } from "./chrome";
 import { TeknoRoot } from "./root";
 import { SectionView } from "./sections";
 import type { TeknoDesign, TeknoSection } from "./types";
@@ -90,6 +90,7 @@ export function TeknoFrame({ config, children }: { config: StoreConfig; children
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />
+      <CompareBar />
       <BottomNav />
       <Floaters />
     </TeknoRoot>

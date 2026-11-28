@@ -7,7 +7,8 @@ import { decodeSpec, specParams, toggleSpecValue } from "@/lib/store/spec-filter
  * What the visitor chose (search, sort, filters); the page and the category stay in the path. `spec` is the chosen
  * spec filters (canonical JSON from lib/store/spec-filter), written in the link as `spec[label]=value`.
  */
-export type ListFilters = { q?: string; sort?: string; min?: string; max?: string; in_stock?: "1"; spec?: string; page?: string };
+/** `offers`: only products on an offer (a theme that shows the switch; the offers page is on offers already). */
+export type ListFilters = { q?: string; sort?: string; min?: string; max?: string; in_stock?: "1"; offers?: "1"; spec?: string; page?: string };
 
 export const LIST_SORTS = ["newest", "featured", "best_sellers", "price_asc", "price_desc"] as const;
 
@@ -31,7 +32,7 @@ export function useListing(filters: ListFilters, basePath: string) {
   };
 
   return {
-    filtered: Boolean(filters.q || filters.min || filters.max || filters.in_stock || filters.spec),
+    filtered: Boolean(filters.q || filters.min || filters.max || filters.in_stock || filters.offers || filters.spec),
     /** The chosen spec filters: label → values. */
     spec: decodeSpec(filters.spec),
     /** The link of a page of the same list. */
@@ -47,6 +48,7 @@ export function useListing(filters: ListFilters, basePath: string) {
       go({ min: clean(min), max: clean(max) });
     },
     inStock: (on: boolean) => go({ in_stock: on ? "1" : undefined }),
+    offersOnly: (on: boolean) => go({ offers: on ? "1" : undefined }),
     /** One value of a spec filter on or off. */
     specValue: (label: string, value: string, on: boolean) => go({ spec: toggleSpecValue(filters.spec, label, value, on) }),
     /** Clears the spec filters only. */

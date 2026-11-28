@@ -57,4 +57,16 @@ return [
         // The spec row a card draws as a dark badge on the picture (جديد / كسر زيرو / مستعمل).
         'badge_label' => 'الحالة',
     ],
+    // «صفحة المنتج»: the promises under the buttons, and the spec rows / tables the page reads by name.
+    'product_page' => [
+        'promises' => [
+            ['icon' => 'badge-check', 'text' => 'ضمان الوكيل سنتين'],
+            ['icon' => 'return', 'text' => 'استبدال 14 يوم'],
+            ['icon' => 'wrench', 'text' => 'صيانة معتمدة'],
+        ],
+        'brand_label' => 'البراند',
+        'model_label' => 'الموديل',
+        'box_table' => 'في العلبة',
+        'warranty_table' => 'الضمان',
+    ],
 ];

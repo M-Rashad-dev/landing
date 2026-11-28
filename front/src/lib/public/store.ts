@@ -105,6 +105,7 @@ export function listQuery(search: Record<string, string | string[] | undefined>,
     if (v && /^\d{1,7}(\.\d{1,2})?$/.test(v)) out[key] = v;
   }
   if (one("in_stock") === "1") out.in_stock = "1";
+  if (one("offers") === "1") out.offers = "1";
   const spec = specFromSearch(search);
   if (spec) out.spec = spec;
   const page = one("page");

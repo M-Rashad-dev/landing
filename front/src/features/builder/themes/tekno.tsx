@@ -6,7 +6,7 @@ import { newTeknoSection } from "../api";
 import { LibrarySectionForm } from "../library-forms";
 import { CtaForm } from "../rawaq-forms";
 import { ProductsForm } from "../section-forms";
-import { DealOfDayForm, InstallmentsForm, MegaMenuForm, ServicesForm, TechHeroForm, TeknoCardForm, TeknoFeaturesForm, TeknoFooterExtras, TeknoHeaderExtras, TeknoLookExtras, TeknoTabsForm, TeknoTestimonialsForm } from "../tekno-forms";
+import { DealOfDayForm, InstallmentsForm, MegaMenuForm, ServicesForm, TechHeroForm, TeknoCardForm, TeknoCartForm, TeknoFeaturesForm, TeknoFooterExtras, TeknoHeaderExtras, TeknoListingForm, TeknoLookExtras, TeknoPageForm, TeknoTabsForm, TeknoTestimonialsForm } from "../tekno-forms";
 import { FooterForm, GeneralForm, HeaderForm, LookForm } from "../theme-forms";
 import type { BuilderTheme, GroupFormProps, SectionFormProps } from "./types";
 
@@ -56,7 +56,7 @@ function TeknoForm(props: SectionFormProps) {
   }
 }
 
-/** «تيكنو» in the Builder: the base groups with its own fields, the mega menu, its card and installments, and its section types. */
+/** «تيكنو» in the Builder: the base groups with its own fields, the mega menu, its card, installments, product page, category pages and cart, and its section types. */
 export const teknoBuilder: BuilderTheme = {
   groups: [
     { key: "look", Form: withTekno(LookForm, TeknoLookExtras) },
@@ -66,6 +66,9 @@ export const teknoBuilder: BuilderTheme = {
     { key: "mega_menu", Form: only(MegaMenuForm) },
     { key: "product_card", Form: only(TeknoCardForm) },
     { key: "installments", Form: only(InstallmentsForm) },
+    { key: "product_page", Form: only(TeknoPageForm) },
+    { key: "listing", Form: only(TeknoListingForm) },
+    { key: "cart", Form: only(TeknoCartForm) },
   ],
   newSection: (type) => newTeknoSection(type as TeknoSectionType),
   SectionForm: TeknoForm,

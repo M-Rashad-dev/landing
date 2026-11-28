@@ -18,7 +18,7 @@ import { FEATURE_ICONS } from "@/themes/store/asas/icons";
 import type { FeaturesProps, TestimonialsProps } from "@/themes/store/asas/types";
 import type { Link, SufiSection } from "@/themes/store/sufi/types";
 import { installmentOf } from "@/themes/store/tekno/installments";
-import { INSTALLMENT_MONTHS, TEKNO_CARD_DEFAULTS, TECH_ICON_KEYS, type DealOfDayProps, type HeroSlide, type HeroTile, type MegaItem, type ServicesProps, type TechHeroProps, type TechIcon, type TeknoCardSettings, type TeknoFeaturesProps, type TeknoInstallments, type TeknoSettings, type TeknoTabsProps, type TeknoTestimonialsProps } from "@/themes/store/tekno/types";
+import { INSTALLMENT_MONTHS, TEKNO_CARD_DEFAULTS, TEKNO_CART_DEFAULTS, TEKNO_LISTING_DEFAULTS, TEKNO_PAGE_DEFAULTS, TECH_ICON_KEYS, type DealOfDayProps, type HeroSlide, type HeroTile, type MegaItem, type ServicesProps, type TechHeroProps, type TechIcon, type TeknoCardSettings, type TeknoFeaturesProps, type TeknoCartSettings, type TeknoInstallments, type TeknoListingSettings, type TeknoPageSettings, type TeknoSettings, type TeknoTabsProps, type TeknoTestimonialsProps } from "@/themes/store/tekno/types";
 import { ColorChoice } from "./rawaq-forms";
 import { ImagePick, LibrarySectionForm, LinkField, Text, toLocalInput, type Errors, type Media } from "./library-forms";
 import { Card, FeaturesForm, TestimonialsForm, move, type FeatureIcon } from "./section-forms";
@@ -428,6 +428,149 @@ export function InstallmentsForm({ settings, onChange, errors }: SettingsProps) 
           <Text id="tk-note" label={k.installments.note} value={plan.note} onChange={(v) => set({ note: v })} error={e("note")} max={120} />
         </>
       ) : null}
+    </div>
+  );
+}
+
+/** An icon picker of the electronics icons. */
+function IconPick({ value, onChange, label }: { value: TechIcon; onChange: (icon: TechIcon) => void; label: string }) {
+  return (
+    <div className="grid grid-cols-8 gap-1" role="radiogroup" aria-label={label}>
+      {TECH_ICONS.map(({ key, Icon }) => (
+        <button key={key} type="button" role="radio" aria-checked={value === key} aria-label={key} onClick={() => onChange(key as TechIcon)} className={cn("flex size-8 items-center justify-center rounded-md border", value === key ? "border-brand bg-brand-soft text-brand-strong" : "border-border text-ink-2 hover:bg-surface-2")}>
+          <Icon className="size-3.5" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Settings saved before stage T2 come without the page groups: their defaults fill them. */
+const pageOf = (settings: TeknoSettings): TeknoPageSettings => ({ ...TEKNO_PAGE_DEFAULTS, ...settings.product_page, viewers: { ...TEKNO_PAGE_DEFAULTS.viewers, ...settings.product_page?.viewers } });
+
+export function TeknoPageForm({ settings, onChange, errors }: SettingsProps) {
+  const page = pageOf(settings);
+  const p = k.page;
+  const set = (patch: Partial<TeknoPageSettings>) => onChange({ ...settings, product_page: { ...page, ...patch } });
+  const setViewers = (patch: Partial<TeknoPageSettings["viewers"]>) => set({ viewers: { ...page.viewers, ...patch } });
+  const setPromise = (i: number, patch: Partial<TeknoPageSettings["promises"][number]>) => set({ promises: page.promises.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+  const num = (v: string, min: number, max: number) => Math.min(max, Math.max(min, Math.round(Number(v) || min)));
+  const e = (key: string) => errors[`product_page.${key}`];
+  return (
+    <div className="flex flex-col gap-4">
+      <Field label={p.gallery}>
+        <Segmented value={page.gallery} onChange={(v) => set({ gallery: v })} options={(["thumbs", "slider"] as const).map((x) => ({ value: x, label: p.galleries[x] }))} />
+      </Field>
+      <SwitchRow title={p.zoom} description={p.zoomHint} checked={page.zoom} onCheckedChange={(v) => set({ zoom: v })} />
+      <SwitchRow title={p.description} checked={page.description} onCheckedChange={(v) => set({ description: v })} />
+      <SwitchRow title={p.reviews} checked={page.reviews} onCheckedChange={(v) => set({ reviews: v })} />
+      <SwitchRow title={p.delivery} description={p.deliveryHint} checked={page.delivery} onCheckedChange={(v) => set({ delivery: v })} />
+      <SwitchRow title={p.whatsappAsk} description={p.whatsappAskHint} checked={page.whatsapp_ask} onCheckedChange={(v) => set({ whatsapp_ask: v })} />
+
+      <div className="flex flex-col gap-3 border-t border-border pt-4">
+        <p className="text-sm font-semibold">{p.labels}</p>
+        <p className="text-xs text-ink-3">{p.labelsHint}</p>
+        <Text id="tk-brand-label" label={p.brandLabel} value={page.brand_label} onChange={(v) => set({ brand_label: v })} error={e("brand_label")} max={30} />
+        <Text id="tk-model-label" label={p.modelLabel} value={page.model_label} onChange={(v) => set({ model_label: v })} error={e("model_label")} max={30} />
+        <p className="text-xs text-ink-3">{p.tablesHint}</p>
+        <Text id="tk-box-table" label={p.boxTable} value={page.box_table} onChange={(v) => set({ box_table: v })} error={e("box_table")} max={60} />
+        <Text id="tk-warranty-table" label={p.warrantyTable} value={page.warranty_table} onChange={(v) => set({ warranty_table: v })} error={e("warranty_table")} max={60} />
+      </div>
+
+      <div className="flex flex-col gap-3 border-t border-border pt-4">
+        <p className="text-sm font-semibold">{p.promises}</p>
+        <p className="text-xs text-ink-3">{p.promisesHint}</p>
+        {e("promises") ? <p className="text-xs text-danger">{e("promises")}</p> : null}
+        {page.promises.map((promise, i) => (
+          <Card key={i} title={p.promise(i + 1)} removeLabel={sf.remove} onRemove={() => set({ promises: page.promises.filter((_, j) => j !== i) })}>
+            <IconPick value={promise.icon} onChange={(icon) => setPromise(i, { icon })} label={p.promise(i + 1)} />
+            <Text id={`tk-promise-${i}`} label={sf.title} value={promise.text} onChange={(v) => setPromise(i, { text: v ?? "" })} error={e(`promises.${i}.text`)} max={40} required />
+          </Card>
+        ))}
+        {page.promises.length < 3 ? (
+          <Button variant="outline" onClick={() => set({ promises: [...page.promises, { icon: "badge-check", text: "" }] })}>
+            <Plus />
+            {p.addPromise}
+          </Button>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-3 border-t border-border pt-4">
+        <SwitchRow title={p.related} checked={page.related_enabled} onCheckedChange={(v) => set({ related_enabled: v })} />
+        {page.related_enabled ? (
+          <Field label={p.relatedSource}>
+            <Segmented value={page.related} onChange={(v) => set({ related: v })} options={(["similar", "category"] as const).map((x) => ({ value: x, label: p.relatedSources[x] }))} />
+          </Field>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-3 border-t border-border pt-4">
+        <SwitchRow title={p.sticky} description={p.stickyHint} checked={page.sticky_bar} onCheckedChange={(v) => set({ sticky_bar: v })} />
+        {page.sticky_bar ? (
+          <Field label={p.stickyButtons}>
+            <Select aria-label={p.stickyButtons} value={page.sticky_buttons} onValueChange={(v) => set({ sticky_buttons: v as TeknoPageSettings["sticky_buttons"] })} options={(["cart", "both", "buy"] as const).map((x) => ({ value: x, label: p.stickyChoices[x] }))} searchable={false} />
+          </Field>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-3 border-t border-border pt-4">
+        <SwitchRow title={p.viewers} description={p.viewersHint} checked={page.viewers.enabled} onCheckedChange={(v) => setViewers({ enabled: v })} />
+        {page.viewers.enabled ? (
+          <div className="grid grid-cols-3 gap-2">
+            <Field label={p.viewersMin} htmlFor="tk-v-min" error={e("viewers.min")}>
+              <Input id="tk-v-min" type="number" dir="ltr" min={1} max={999000} value={page.viewers.min} onChange={(ev) => setViewers({ min: num(ev.target.value, 1, 999000) })} />
+            </Field>
+            <Field label={p.viewersMax} htmlFor="tk-v-max" error={e("viewers.max")}>
+              <Input id="tk-v-max" type="number" dir="ltr" min={1} max={999000} value={page.viewers.max} onChange={(ev) => setViewers({ max: num(ev.target.value, 1, 999000) })} />
+            </Field>
+            <Field label={p.viewersEvery} htmlFor="tk-v-every" error={e("viewers.every")}>
+              <Input id="tk-v-every" type="number" dir="ltr" min={3} max={300} value={page.viewers.every} onChange={(ev) => setViewers({ every: num(ev.target.value, 3, 300) })} />
+            </Field>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export function TeknoListingForm({ settings, onChange }: SettingsProps) {
+  const listing: TeknoListingSettings = { ...TEKNO_LISTING_DEFAULTS, ...settings.listing };
+  const l = k.listing;
+  const set = (patch: Partial<TeknoListingSettings>) => onChange({ ...settings, listing: { ...listing, ...patch } });
+  return (
+    <div className="flex flex-col gap-4">
+      <Field label={l.columnsDesktop}>
+        <Segmented value={String(listing.columns_desktop)} onChange={(v) => set({ columns_desktop: Number(v) })} options={["3", "4", "5"].map((x) => ({ value: x, label: x }))} />
+      </Field>
+      <Field label={l.columnsMobile}>
+        <Segmented value={String(listing.columns_mobile)} onChange={(v) => set({ columns_mobile: Number(v) })} options={["1", "2"].map((x) => ({ value: x, label: x }))} />
+      </Field>
+      <SwitchRow title={l.banner} description={l.bannerHint} checked={listing.banner} onCheckedChange={(v) => set({ banner: v })} />
+      <Field label={l.subcategories}>
+        <Segmented value={listing.subcategories} onChange={(v) => set({ subcategories: v })} options={(["chips", "circles"] as const).map((x) => ({ value: x, label: l.subcategoryLooks[x] }))} />
+      </Field>
+      <Field label={l.filters} hint={l.filtersHint}>
+        <Segmented value={listing.filters} onChange={(v) => set({ filters: v })} options={(["open", "button", "hidden"] as const).map((x) => ({ value: x, label: l.filterLooks[x] }))} />
+      </Field>
+      <SwitchRow title={l.specFilters} description={l.specFiltersHint} checked={listing.spec_filters} onCheckedChange={(v) => set({ spec_filters: v })} />
+    </div>
+  );
+}
+
+export function TeknoCartForm({ settings, onChange }: SettingsProps) {
+  const cart: TeknoCartSettings = { ...TEKNO_CART_DEFAULTS, ...settings.cart };
+  const c = k.cart;
+  const set = (patch: Partial<TeknoCartSettings>) => onChange({ ...settings, cart: { ...cart, ...patch } });
+  return (
+    <div className="flex flex-col gap-4">
+      <SwitchRow title={c.freeShipping} description={c.freeShippingHint} checked={cart.free_shipping_bar} onCheckedChange={(v) => set({ free_shipping_bar: v })} />
+      <SwitchRow title={c.suggestions} checked={cart.suggestions_enabled} onCheckedChange={(v) => set({ suggestions_enabled: v })} />
+      {cart.suggestions_enabled ? (
+        <Field label={c.suggestions}>
+          <Segmented value={cart.suggestions} onChange={(v) => set({ suggestions: v })} options={(["offers", "latest"] as const).map((x) => ({ value: x, label: c.suggestionSources[x] }))} />
+        </Field>
+      ) : null}
+      <SwitchRow title={c.notes} description={c.notesHint} checked={cart.order_notes} onCheckedChange={(v) => set({ order_notes: v })} />
     </div>
   );
 }

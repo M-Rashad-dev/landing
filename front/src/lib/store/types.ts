@@ -30,6 +30,8 @@ export type ShippingConfig =
       fees: Record<string, number>;
       unavailable: string[];
       free_over: number | null;
+      /** Each company with its delivery days and fees per governorate (missing on older cached pages). */
+      companies?: Array<{ id: number; name: string; days_min: number | null; days_max: number | null; fees: Record<string, number>; unavailable: string[] }>;
     };
 
 export type StoreConfig = {

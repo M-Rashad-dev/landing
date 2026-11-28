@@ -38,9 +38,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const category = categoryOf(config, slug);
   if (!category) notFound();
 
-  const { category: _c, offers: _o, ...filters } = listQuery(await searchParams);
+  const { category: _c, ...filters } = listQuery(await searchParams);
   void _c;
-  void _o;
   const list = await getStoreProducts(host, queryKeyOf({ ...filters, category: category.slug }));
   if (!list) notFound();
 

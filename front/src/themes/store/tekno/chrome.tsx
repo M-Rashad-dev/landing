@@ -2,7 +2,7 @@
 
 import { ArrowLeftRight, ChevronDown, ChevronLeft, Heart, House, LayoutGrid, Mail, MapPin, Menu, Phone, Search, ShoppingCart, UserRound, X, Zap } from "lucide-react";
 import * as React from "react";
-import { useCompare } from "@/lib/store/compare";
+import { MAX_COMPARE, useCompare, useCompareCards } from "@/lib/store/compare";
 import { cartCount, useCart } from "@/lib/store/cart";
 import { useWishlist } from "@/lib/store/wishlist";
 import { cn } from "@/lib/utils";
@@ -533,6 +533,50 @@ export function Footer() {
   );
 }
 
+/**
+ * «أجهزة للمقارنة (2 من 4)»: the compared products' pictures, the free places, «قارن دلوقتي» and «امسح», at the bottom
+ * of every live page while the list isn't empty (above the phone's bottom bar; not on the compare page itself).
+ */
+export function CompareBar() {
+  const { mode } = useTekno();
+  const hydrated = useHydrated();
+  const compare = useCompare();
+  const live = hydrated && mode === "live";
+  const cards = useCompareCards(live ? compare.ids : []);
+  if (!live || compare.count === 0 || window.location.pathname.startsWith("/compare")) return null;
+  const byId = new Map((cards.data ?? []).map((c) => [c.id, c]));
+  return (
+    <div className="tk-cmpbar" role="region" aria-label={t.compareBar.title(compare.count, MAX_COMPARE)}>
+      <div className="tk-wrap flex h-[4.25rem] items-center gap-3 @3xl:h-auto @3xl:gap-3.5 @3xl:py-3">
+        <b className="as-sm @3xl:as-base min-w-0 truncate">{t.compareBar.title(compare.count, MAX_COMPARE)}</b>
+        <ul className="hidden items-center gap-2.5 @3xl:flex">
+          {compare.ids.map((id) => {
+            const card = byId.get(id);
+            const image = pick(card?.image?.urls, "thumb");
+            return (
+              <li key={id} className="tk-cmp-thumb" title={card?.name}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- store images come from the media server */}
+                {image ? <img src={image} alt={card?.name ?? ""} className="size-full object-cover" /> : null}
+              </li>
+            );
+          })}
+          {Array.from({ length: MAX_COMPARE - compare.count }, (_, i) => (
+            <li key={`slot-${i}`} className="tk-cmp-slot" aria-label={t.compareBar.empty}>
+              +
+            </li>
+          ))}
+        </ul>
+        <StoreLink href="/compare" className="tk-btn tk-btn-cyan as-sm ms-auto h-10 shrink-0 px-4 @3xl:h-[2.625rem]">
+          {t.compareBar.go}
+        </StoreLink>
+        <button type="button" onClick={compare.clear} className="as-sm shrink-0 font-extrabold text-slate-400 hover:text-white">
+          {t.compareBar.clear}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** The WhatsApp button at the corner (on a phone, above the bottom bar). */
 export function Floaters() {
   const { settings } = useTekno();
@@ -540,7 +584,7 @@ export function Floaters() {
   const wa = settings.general.whatsapp_button && f.whatsapp ? whatsappLink(f.whatsapp) : null;
   if (!wa) return null;
   return (
-    <a href={wa} target="_blank" rel="noopener noreferrer" className="fixed bottom-[4.75rem] end-5 z-[35] @3xl:bottom-5 flex size-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-xl [[data-mode=builder]_&]:absolute" aria-label={t.whatsapp}>
+    <a href={wa} target="_blank" rel="noopener noreferrer" className="fixed bottom-[calc(var(--tk-nav-h)+var(--tk-cmp-h)+var(--tk-stick-h,0rem)+1.25rem)] end-5 z-[35] flex size-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-xl [[data-mode=builder]_&]:absolute" aria-label={t.whatsapp}>
       <WhatsAppIcon className="size-7" />
     </a>
   );

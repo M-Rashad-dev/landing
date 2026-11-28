@@ -5,8 +5,9 @@ import { inkOn } from "@/themes/shared/design";
 import type { ThemeMode } from "@/themes/store/shared/context";
 import { useTheme } from "@/themes/store/shared/context";
 import type { DesignData, StoreSettings } from "@/themes/store/shared/types";
+import { ar } from "@/messages/ar";
 import { AsasRoot } from "../asas/root";
-import { TEKNO_CARD_DEFAULTS, type ButtonShape, type TeknoCardSettings, type TeknoData, type TeknoInstallments, type TeknoSettings } from "./types";
+import { TEKNO_CARD_DEFAULTS, TEKNO_CART_DEFAULTS, TEKNO_LISTING_DEFAULTS, TEKNO_PAGE_DEFAULTS, type ButtonShape, type TeknoCardSettings, type TeknoCartSettings, type TeknoData, type TeknoInstallments, type TeknoListingSettings, type TeknoPageSettings, type TeknoSettings, type TechIcon } from "./types";
 import "./tekno.css";
 
 /** The title font (the merchant can switch titles back to the body font). */
@@ -27,6 +28,28 @@ export function useTekno() {
 export function useTeknoCard(): TeknoCardSettings {
   const { settings } = useTekno();
   return { ...TEKNO_CARD_DEFAULTS, ...settings.product_card };
+}
+
+/** The product page settings (their defaults for designs saved before them). */
+export function useTeknoPage(): TeknoPageSettings {
+  const { settings } = useTekno();
+  const page = settings.product_page;
+  // A design saved before the group existed reads the same starter texts the server gives a new one.
+  const texts = ar.teknoStore.pageDefaults;
+  const starter = { ...TEKNO_PAGE_DEFAULTS, ...texts, promises: texts.promises.map((p) => ({ icon: p.icon as TechIcon, text: p.text })) };
+  return { ...starter, ...page, viewers: { ...TEKNO_PAGE_DEFAULTS.viewers, ...page?.viewers } };
+}
+
+/** The category pages settings. */
+export function useTeknoListing(): TeknoListingSettings {
+  const { settings } = useTekno();
+  return { ...TEKNO_LISTING_DEFAULTS, ...settings.listing };
+}
+
+/** The cart settings. */
+export function useTeknoCart(): TeknoCartSettings {
+  const { settings } = useTekno();
+  return { ...TEKNO_CART_DEFAULTS, ...settings.cart };
 }
 
 /** «التقسيط» (display only). */

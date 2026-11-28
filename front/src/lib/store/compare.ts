@@ -26,6 +26,11 @@ export function useCompare() {
   };
 }
 
+/** The compared products' cards (the compare bar's pictures). */
+export function useCompareCards(ids: number[]) {
+  return useIdsFetch<ProductCard[]>("/api/public/store/cards", ids);
+}
+
 /** The compared products with their rows side by side (from the server). */
 export function useCompareData(ids: number[]) {
   return useIdsFetch<CompareData>("/api/public/store/compare", ids);

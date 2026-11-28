@@ -486,3 +486,17 @@ setting; empty/loading/error states; front + back tests. Send the owner the comp
   `themes/store/tekno/tekno-store.test.tsx` (10).
 - Decisions: DECISIONS.md «تيكنو frame…». Nothing for the owner to do. Review store: `tekno-test@example.com` /
   `demo-pass-123` (throwaway tenant).
+
+### T2 — «تيكنو» shopping pages (2026-11-28) — done, waiting for the owner's review
+- **Back**: `TeknoStoreDesign` gets the `product_page` (shared keys + promises with icons, brand / model rows, box /
+  warranty tables, delivery), `listing` (+ `spec_filters`) and `cart` groups on `PageSettingsGroups`, with their
+  defaults for designs saved before; lang `product_page` texts.
+- **Front**: `themes/store/tekno/pages/` product (gallery, lightbox, video, key specs, options, price box with the
+  installment calculator, promises, delivery line, tabs / accordion, related, phone bar), listing (filters side /
+  button, spec filters stacked), compare, wishlist, cart, checkout, done; the compare bar in the frame; registry pages;
+  Builder forms «صفحة المنتج» / «صفحات الأقسام» / «السلة». Shared: list filter `offers=1`, `useCompareCards`,
+  `ShippingConfig.companies`, the questions form exported, `SpecFilters` `stacked`.
+- **Tests**: back `TeknoStoreDesignTest` (page groups: defaults, older designs, saving, validation); front
+  `tekno/pages/pages.test.tsx` (8).
+- Decisions: DECISIONS.md «تيكنو shopping pages». Nothing for the owner to do.
+

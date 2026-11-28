@@ -65,8 +65,8 @@ export function ProductQuestionsSection({ slug, questions, titleClass }: { slug:
   );
 }
 
-/** «اسأل سؤال»: name, optional phone, the question; then «وصل سؤالك» until another one. */
-function QuestionForm({ slug, onClose }: { slug: string; onClose: () => void }) {
+/** «اسأل سؤال»: name, optional phone, the question; then «وصل سؤالك» until another one (a theme's own questions block reuses it). */
+export function QuestionForm({ slug, onClose }: { slug: string; onClose: () => void }) {
   const { form, submit, sent, error, busy, again } = useQuestionForm(slug);
   const { register, formState } = form;
   const errors = formState.errors;

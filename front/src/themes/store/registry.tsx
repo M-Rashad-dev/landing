@@ -33,7 +33,13 @@ import { ShabeFrame, ShabeHomeSections, ShabeStore } from "./shabe/shabe-store";
 import { SHABE_STORE_KEY, type ShabeStoreDesign, type ShabeStoreSection } from "./shabe/types";
 import { SufiFrame, SufiHomeSections, SufiStore } from "./sufi/sufi-store";
 import { SUFI_KEY, type Scheme, type SufiDesign, type SufiSection } from "./sufi/types";
-import { TeknoCard } from "./tekno/card";
+import { TeknoCartView } from "./tekno/pages/cart";
+import { TeknoCheckoutView } from "./tekno/pages/checkout";
+import { TeknoCompareView } from "./tekno/pages/compare";
+import { TeknoOrderDone } from "./tekno/pages/done";
+import { TeknoListing } from "./tekno/pages/listing";
+import { TeknoProductView } from "./tekno/pages/product";
+import { TeknoWishlistView } from "./tekno/pages/wishlist";
 import { TeknoFrame, TeknoHomeSections, TeknoStore } from "./tekno/tekno-store";
 import { TEKNO_KEY, type TeknoDesign, type TeknoSection } from "./tekno/types";
 
@@ -75,10 +81,6 @@ function RawaqWishlist() {
 
 function ShabeWishlist() {
   return <WishlistView Card={FoodCard} />;
-}
-
-function TeknoWishlist() {
-  return <WishlistView Card={TeknoCard} />;
 }
 
 export type StoreTheme = {
@@ -146,8 +148,14 @@ const STORE_THEMES: Record<string, StoreTheme> = {
   // «شابع · متجر»: its own frame, home and shopping pages; account, tracking and static pages are the shared ones in its colors.
   // «رواق»: its own frame, home and shopping pages; account, tracking and static pages are the shared ones in its colors.
   [RAWAQ_KEY]: { Frame: RawaqFrame, Home: RawaqHome, Canvas: RawaqCanvas, pages: { ...ASAS_PAGES, Product: RawaqProductView, Listing: RawaqListing, Cart: RawaqCartView, Checkout: RawaqCheckoutView, OrderDone: RawaqOrderDone, Wishlist: RawaqWishlist }, aiTokens: (s) => rawaqStoreAiTokens(s) },
-  // «تيكنو» (being built, docs/plans/tekno): its frame, home and card now; its shopping pages come in stage T2.
-  [TEKNO_KEY]: { Frame: TeknoFrame, Home: TeknoHome, Canvas: TeknoCanvas, pages: { ...ASAS_PAGES, Wishlist: TeknoWishlist }, aiTokens: (s) => teknoStoreAiTokens(s) },
+  // «تيكنو»: its own frame, home and shopping pages (product, lists, compare, wishlist, cart, checkout); account, tracking and static pages are the shared ones in its colors.
+  [TEKNO_KEY]: {
+    Frame: TeknoFrame,
+    Home: TeknoHome,
+    Canvas: TeknoCanvas,
+    pages: { ...ASAS_PAGES, Product: TeknoProductView, Listing: TeknoListing, Cart: TeknoCartView, Checkout: TeknoCheckoutView, OrderDone: TeknoOrderDone, Compare: TeknoCompareView, Wishlist: TeknoWishlistView },
+    aiTokens: (s) => teknoStoreAiTokens(s),
+  },
   [SHABE_STORE_KEY]: { Frame: ShabeFrame, Home: ShabeHome, Canvas: ShabeCanvas, pages: { ...ASAS_PAGES, Product: ShabeProductView, Listing: ShabeListing, Cart: ShabeCartView, Checkout: ShabeCheckoutView, OrderDone: ShabeOrderDone, Wishlist: ShabeWishlist }, aiTokens: (s) => shabeStoreAiTokens(s) },
 };
 

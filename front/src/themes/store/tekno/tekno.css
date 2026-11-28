@@ -20,8 +20,18 @@
   --tk-red: #ef4444;
   --tk-star: #f59e0b;
   --tk-radius: 1rem;
+  --tk-lime-bg: color-mix(in srgb, var(--tk-deal) 10%, #fff);
+  --tk-lime-line: color-mix(in srgb, var(--tk-deal) 55%, #fff);
+  --tk-lime-ink: color-mix(in srgb, var(--tk-deal) 25%, #14280a);
+  /* What sits at the bottom of a phone's screen: the bottom bar, and the compare bar while it shows. */
+  --tk-nav-h: 3.6rem;
+  --tk-cmp-h: 0rem;
   overflow-x: clip;
 }
+@container (min-width: 48rem) { .tk-root { --tk-nav-h: 0rem; } }
+.tk-root:has(.tk-cmpbar) { --tk-cmp-h: 4.25rem; }
+/* A product page's bar under the phone's screen. */
+@container (max-width: 47.99rem) { .tk-root:has(.tk-sticky) { --tk-stick-h: 4.4rem; } }
 
 /* In the components layer: a Tailwind utility on the same element (hidden, @3xl:grid…) wins over these. */
 @layer components {
@@ -178,6 +188,30 @@
 .tk-foot h3 { color: #fff; font-weight: 800; margin-bottom: 0.5rem; }
 .tk-foot a:hover { color: #fff; }
 .tk-pay li { background: #1e293b; border-radius: 0.375rem; padding: 0.25rem 0.5625rem; font-size: 0.75rem; font-weight: 800; }
+
+/* ---------- product page ---------- */
+.tk-lime { background: var(--tk-lime-bg); border-color: var(--tk-lime-line); color: var(--tk-lime-ink); }
+.tk-ptabs { gap: 0.25rem; border-bottom: 1px solid var(--as-line); margin-bottom: 1.25rem; overflow-x: auto; scrollbar-width: none; }
+.tk-ptabs button { padding: 0.75rem 1rem; font-weight: 800; color: var(--as-muted); white-space: nowrap; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tk-ptabs button[aria-selected="true"] { color: var(--as-primary); border-bottom-color: var(--as-primary); }
+.tk-panel-head { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.875rem 1rem; font-weight: 800; background: #fff; border: 1px solid var(--as-line); border-radius: 0.875rem; }
+.tk-panel[data-open] .tk-panel-head { border-end-start-radius: 0; border-end-end-radius: 0; }
+.tk-panel[data-open] .tk-panel-head svg { transform: rotate(180deg); }
+.tk-panel-body { display: none; }
+@container (max-width: 47.99rem) {
+  .tk-panel[data-open] .tk-panel-body { display: block; padding: 1rem; background: #fff; border: 1px solid var(--as-line); border-top: 0; border-radius: 0 0 0.875rem 0.875rem; }
+}
+@container (min-width: 48rem) {
+  .tk-panel-head { display: none; }
+  .tk-panel[data-active] .tk-panel-body { display: block; }
+}
+/* the phone's bar under a product: above the bottom bar (and the compare bar when it shows) */
+.tk-sticky { position: sticky; bottom: calc(var(--tk-nav-h) + var(--tk-cmp-h)); z-index: 30; display: flex; align-items: center; gap: 0.5rem; margin-inline: -0.75rem; padding: 0.625rem 0.75rem; background: color-mix(in srgb, #fff 95%, transparent); border-top: 1px solid var(--as-line); box-shadow: 0 -12px 30px -20px rgb(0 0 0 / 0.4); backdrop-filter: blur(6px); }
+
+/* ---------- the compare bar ---------- */
+.tk-cmpbar { position: sticky; bottom: var(--tk-nav-h); z-index: 37; background: var(--tk-ink); color: #fff; }
+.tk-cmp-thumb { width: 3.25rem; height: 3.25rem; border-radius: 0.625rem; border: 2px solid #334155; overflow: hidden; background: #fff; flex-shrink: 0; }
+.tk-cmp-slot { width: 3.25rem; height: 3.25rem; border-radius: 0.625rem; border: 2px dashed #475569; color: #64748b; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
 
 /* faq */
 .tk-qa-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }

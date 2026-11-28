@@ -19,12 +19,15 @@ export function SpecFilters({
   onToggle,
   onClear,
   className,
+  stacked = false,
 }: {
   facets: SpecFacet[] | undefined;
   chosen: Record<string, string[]>;
   onToggle: (label: string, value: string, on: boolean) => void;
   onClear: () => void;
   className?: string;
+  /** One label under the other (a narrow side column), whatever the page's width. */
+  stacked?: boolean;
 }) {
   const groups = mergeChosen(facets ?? [], chosen);
   if (groups.length === 0) return null;
@@ -40,7 +43,7 @@ export function SpecFilters({
           </button>
         ) : null}
       </div>
-      <div className="grid gap-4 @3xl:grid-cols-3 @5xl:grid-cols-4">
+      <div className={cn("grid gap-4", !stacked && "@3xl:grid-cols-3 @5xl:grid-cols-4")}>
         {groups.map((facet) => (
           <FacetGroup key={facet.label} facet={facet} chosen={chosen[facet.label] ?? []} onToggle={onToggle} />
         ))}

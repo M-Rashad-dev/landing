@@ -2,7 +2,7 @@
 import type { AiSectionProps } from "@/themes/shared/ai-section/types";
 import type { FeaturesProps, ProductsProps, TestimonialsProps } from "../asas/types";
 import type { CtaProps } from "../rawaq/types";
-import type { DesignData, StoreSettings } from "../shared/types";
+import type { DesignData, ProductCard, StoreSettings } from "../shared/types";
 import type { BannersProps, BrandsProps, CategoriesProps, CategoryTile, CountdownProps, FaqProps, Link, TabsProps, VideoProps } from "../sufi/types";
 
 export const TEKNO_KEY = "tekno_store";
@@ -54,6 +54,56 @@ export type MegaPromo = { media_id: number | null; title: string; text: string |
 export type MegaItem = { category_id: number; columns: MegaColumn[]; promo: MegaPromo | null };
 export type TeknoMegaMenu = { enabled: boolean; items: MegaItem[] };
 
+/** The product page (back end: TeknoStoreDesign::pageDefaults). */
+export type TeknoPageSettings = {
+  gallery: "thumbs" | "slider";
+  zoom: boolean;
+  description: boolean;
+  reviews: boolean;
+  whatsapp_ask: boolean;
+  related_enabled: boolean;
+  related: "category" | "similar";
+  sticky_bar: boolean;
+  sticky_buttons: "cart" | "both" | "buy";
+  viewers: { enabled: boolean; min: number; max: number; every: number };
+  /** «🚚 لو في … هيوصلك …» from the store's shipping. */
+  delivery: boolean;
+  /** Up to 3 under the buttons («ضمان الوكيل سنتين»…). */
+  promises: Array<{ icon: TechIcon; text: string }>;
+  /** The spec rows read as the brand and the model (null: not shown). */
+  brand_label: string | null;
+  model_label: string | null;
+  /** The spec tables with their own tab («في العلبة إيه», «الضمان»). */
+  box_table: string | null;
+  warranty_table: string | null;
+};
+
+/** Category, all-products and offers pages; `spec_filters`: the filterable spec rows in the filters. */
+export type TeknoListingSettings = { columns_desktop: number; columns_mobile: number; banner: boolean; subcategories: "circles" | "chips"; filters: "open" | "button" | "hidden"; spec_filters: boolean };
+
+export type TeknoCartSettings = { free_shipping_bar: boolean; suggestions_enabled: boolean; suggestions: "offers" | "latest"; order_notes: boolean };
+
+export const TEKNO_PAGE_DEFAULTS: TeknoPageSettings = {
+  gallery: "thumbs",
+  zoom: true,
+  description: true,
+  reviews: true,
+  whatsapp_ask: false,
+  related_enabled: true,
+  related: "similar",
+  sticky_bar: true,
+  sticky_buttons: "cart",
+  viewers: { enabled: false, min: 40, max: 120, every: 15 },
+  delivery: true,
+  promises: [],
+  brand_label: null,
+  model_label: null,
+  box_table: null,
+  warranty_table: null,
+};
+export const TEKNO_LISTING_DEFAULTS: TeknoListingSettings = { columns_desktop: 4, columns_mobile: 2, banner: true, subcategories: "chips", filters: "open", spec_filters: true };
+export const TEKNO_CART_DEFAULTS: TeknoCartSettings = { free_shipping_bar: true, suggestions_enabled: true, suggestions: "offers", order_notes: false };
+
 export type TeknoSettings = Omit<StoreSettings, "colors" | "header" | "footer"> & {
   colors: StoreSettings["colors"] & { dark: string; deal: string };
   display_font: boolean;
@@ -64,6 +114,10 @@ export type TeknoSettings = Omit<StoreSettings, "colors" | "header" | "footer"> 
   mega_menu: TeknoMegaMenu;
   product_card: TeknoCardSettings;
   installments: TeknoInstallments;
+  /** Missing in designs saved before stage T2 (read with their defaults). */
+  product_page?: TeknoPageSettings;
+  listing?: TeknoListingSettings;
+  cart?: TeknoCartSettings;
 };
 
 /** One slide of the opening: a product picked gives its real price and installment line. */
@@ -129,4 +183,8 @@ export type TeknoSectionType = TeknoSection["type"];
 
 export type TeknoDesign = { settings: TeknoSettings; sections: TeknoSection[] };
 
-export type TeknoData = DesignData & { category_tiles?: Record<string, CategoryTile[]> };
+export type TeknoData = DesignData & {
+  category_tiles?: Record<string, CategoryTile[]>;
+  /** The cart's suggestions (offers or newest), when the merchant turned them on. */
+  cart_products?: ProductCard[];
+};
