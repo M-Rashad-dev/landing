@@ -510,3 +510,10 @@ setting; empty/loading/error states; front + back tests. Send the owner the comp
   `tekno/sections-shop.test.tsx` (5).
 - Decisions: DECISIONS.md «تيكنو home sections part 2». Nothing for the owner to do.
 
+### T4 — release, part 1 (2026-11-28) — waiting for the photos
+- Done: the AI designer guide `back/resources/prompts/themes/tekno_store.md` (every setting and section, the real starter
+  design as its example), the final selling texts and 6 features in `ThemeSeeder` (still `listed => false`).
+- Waiting: the showcase store `themes/store/tekno/demo.ts` with free unbranded photos, the cover + 5 gallery pictures
+  (`THEME_SHOTS`, `THEME_DEMOS`) and the listing migration. Downloading the photos from Unsplash was refused on this
+  machine (permissions); the owner either allows it or sends the photos.
+
